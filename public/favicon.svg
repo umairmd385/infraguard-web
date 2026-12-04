@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ig-f-stroke" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="ig-f-fill" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F1F2E"/>
+      <stop offset="100%" stop-color="#070D17"/>
+    </linearGradient>
+    <linearGradient id="ig-f-accent" x1="38" y1="40" x2="90" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#05080F"/>
+  <path
+    d="M64 14L104 30V62C104 86.5 87 105.6 64 114C41 105.6 24 86.5 24 62V30L64 14Z"
+    fill="url(#ig-f-fill)"
+    stroke="url(#ig-f-stroke)"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path d="M45 45H55V81H45" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M83 45H73V81H83" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 63H79" stroke="url(#ig-f-accent)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="63" r="8.5" fill="#060B14" stroke="url(#ig-f-accent)" stroke-width="4.5"/>
+  <circle cx="64" cy="63" r="3" fill="#34D399"/>
+</svg>

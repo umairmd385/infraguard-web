@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 128" fill="none">
+  <defs>
+    <linearGradient id="ig-l-stroke" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="ig-l-fill" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F1F2E"/>
+      <stop offset="100%" stop-color="#070D17"/>
+    </linearGradient>
+    <linearGradient id="ig-l-accent" x1="38" y1="40" x2="90" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="460" height="128" rx="20" fill="#05080F"/>
+
+  <!-- Mark -->
+  <g transform="translate(16, 8) scale(0.875)">
+    <path
+      d="M64 10L106 27V62C106 88.5 88 109.2 64 118C40 109.2 22 88.5 22 62V27L64 10Z"
+      fill="url(#ig-l-fill)"
+      stroke="url(#ig-l-stroke)"
+      stroke-width="4.5"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M64 21L96 34V61.5C96 82.2 82.1 98.6 64 106.2C45.9 98.6 32 82.2 32 61.5V34L64 21Z"
+      stroke="#10B981"
+      stroke-opacity="0.25"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    />
+    <path d="M44 43H55V83H44" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 43H73V83H84" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 63H79" stroke="url(#ig-l-accent)" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="64" cy="63" r="8.5" fill="#060B14" stroke="url(#ig-l-accent)" stroke-width="4"/>
+    <circle cx="64" cy="63" r="3" fill="#34D399"/>
+    <circle cx="64" cy="34" r="3" fill="#22D3EE"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="142" y="68" fill="#F8FAFC" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.03em">
+    Infra<tspan fill="#34D399">Guard</tspan>
+  </text>
+  <text x="144" y="95" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500" letter-spacing="0.14em">
+    FAIL-CLOSED SECURITY AUDITOR
+  </text>
+</svg>
