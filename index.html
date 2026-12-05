@@ -3,14 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/infraguard-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="robots" content="index, follow" />
     <title>InfraGuard — Fail-Closed Infrastructure Security Auditor</title>
-    <meta name="description" content="InfraGuard is a fail-closed, kernel-verified infrastructure security auditor written in Go. Strict YAML validation, openat2 directory trust, explicit authorization grants, and bounded redaction." />
+    <meta
+      name="description"
+      content="InfraGuard is a fail-closed, kernel-verified infrastructure security auditor written in Go. Strict YAML validation, openat2 directory trust, explicit authorization grants, and bounded redaction."
+    />
+    <!--
+      TODO before launch: set the production domain below (canonical + og:url)
+      and add a real og:image (1200x630) once one exists. Left out rather than
+      guessed, since a wrong canonical/og:url is worse than a missing one.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="InfraGuard" />
+    <meta property="og:title" content="InfraGuard — Fail-Closed Infrastructure Security Auditor" />
+    <meta
+      property="og:description"
+      content="InfraGuard is a fail-closed, kernel-verified infrastructure security auditor written in Go. Strict YAML validation, openat2 directory trust, explicit authorization grants, and bounded redaction."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="InfraGuard — Fail-Closed Infrastructure Security Auditor" />
+    <meta
+      name="twitter:description"
+      content="InfraGuard is a fail-closed, kernel-verified infrastructure security auditor written in Go. Strict YAML validation, openat2 directory trust, explicit authorization grants, and bounded redaction."
+    />
+    <script src="/theme-init.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <body class="antialiased selection:bg-amber-500/25">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

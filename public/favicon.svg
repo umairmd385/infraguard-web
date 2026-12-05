@@ -1,30 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="ig-f-stroke" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="55%" stop-color="#10B981"/>
-      <stop offset="100%" stop-color="#06B6D4"/>
+    <linearGradient id="ig-f-stroke" x1="22" y1="12" x2="106" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
     </linearGradient>
-    <linearGradient id="ig-f-fill" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F1F2E"/>
-      <stop offset="100%" stop-color="#070D17"/>
+    <linearGradient id="ig-f-fill" x1="64" y1="12" x2="64" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#09090B"/>
     </linearGradient>
-    <linearGradient id="ig-f-accent" x1="38" y1="40" x2="90" y2="88" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6EE7B7"/>
-      <stop offset="100%" stop-color="#22D3EE"/>
+    <linearGradient id="ig-f-accent" x1="40" y1="38" x2="88" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="#05080F"/>
+  <rect width="128" height="128" rx="28" fill="#09090B"/>
   <path
-    d="M64 14L104 30V62C104 86.5 87 105.6 64 114C41 105.6 24 86.5 24 62V30L64 14Z"
+    d="M64 13L103 28.5V58C103 84.5 86.5 105 64 115C41.5 105 25 84.5 25 58V28.5L64 13Z"
     fill="url(#ig-f-fill)"
     stroke="url(#ig-f-stroke)"
     stroke-width="5"
     stroke-linejoin="round"
   />
-  <path d="M45 45H55V81H45" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M83 45H73V81H83" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M49 63H79" stroke="url(#ig-f-accent)" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="64" cy="63" r="8.5" fill="#060B14" stroke="url(#ig-f-accent)" stroke-width="4.5"/>
-  <circle cx="64" cy="63" r="3" fill="#34D399"/>
+  <path d="M64 38L84.8 50L64 62L43.2 50Z" fill="#FBBF24" fill-opacity="0.18"/>
+  <path
+    d="M64 38L84.8 50V74L64 86L43.2 74V50Z"
+    stroke="url(#ig-f-accent)"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M64 62L43.2 50M64 62L84.8 50M64 62V86"
+    stroke="url(#ig-f-accent)"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="64" cy="38" r="2.8" fill="#FEF3C7"/>
+  <circle cx="43.2" cy="74" r="2.8" fill="#FEF3C7"/>
+  <circle cx="84.8" cy="74" r="2.8" fill="#FEF3C7"/>
+  <circle cx="64" cy="62" r="5" fill="#111216" stroke="#FDE68A" stroke-width="1.8"/>
+  <circle cx="64" cy="62" r="2.3" fill="#FFFBEB"/>
 </svg>
