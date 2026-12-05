@@ -32,7 +32,7 @@ export function ExitCodeMatrix() {
         >
           {[
             { id: 'all' as const, label: 'All (8)' },
-            { id: 'm1a' as const, label: 'M1-A (5)' },
+            { id: 'm1a' as const, label: 'Active (5)' },
             { id: 'planned' as const, label: 'M1-D+ (3)' },
           ].map((tab) => (
             <button
@@ -43,7 +43,7 @@ export function ExitCodeMatrix() {
               onClick={() => setFilter(tab.id)}
               className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
                 filter === tab.id
-                  ? 'bg-amber-500 font-semibold text-zinc-950'
+                  ? 'bg-[#43D9B5] font-semibold text-[#06131C]'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -77,11 +77,11 @@ export function ExitCodeMatrix() {
                   <span
                     className={`inline-block rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                       ec.activeInM1A
-                        ? 'bg-amber-500/15 text-accent-amber'
+                        ? 'bg-[#43D9B5]/15 text-accent-emerald'
                         : 'surface-alt text-muted'
                     }`}
                   >
-                    {ec.activeInM1A ? 'M1-A' : 'M1-D+'}
+                    {ec.activeInM1A ? 'Active' : 'M1-D+'}
                   </span>
                 </td>
                 <td className="py-2.5 text-secondary">{ec.meaning}</td>

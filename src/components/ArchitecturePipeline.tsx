@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, ShieldCheck, Clock, CheckCircle2, ChevronRight, Lock } from 'lucide-react';
+import { Layers, ShieldCheck, Clock, CheckCircle2, ChevronRight, Lock, Package } from 'lucide-react';
 import { PIPELINE_NODES } from '../data/infraguard';
 import { SectionHeader } from './ui/SectionHeader';
 
@@ -26,37 +26,50 @@ export function ArchitecturePipeline() {
     }
   };
 
+  const getStatusBadgeStyle = (status: 'implemented' | 'library' | 'planned') => {
+    if (status === 'implemented') {
+      return 'border-[#43D9B5]/40 bg-[#43D9B5]/12 text-accent-emerald';
+    }
+    if (status === 'library') {
+      return 'border-amber-400/40 bg-amber-400/12 text-accent-amber';
+    }
+    return 'border-[#60A5FA]/40 bg-[#60A5FA]/12 text-accent-cyan';
+  };
+
   return (
     <section id="architecture" className="scroll-mt-20 py-18">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Architecture & Trust Boundaries"
-          eyebrowTone="amber"
-          title="Single-Gate Network Isolation"
+          eyebrowTone="emerald"
+          title="End-to-End Trust Boundary Pipeline"
           description={
             <>
-              Only one package (<code className="text-accent-cyan">internal/netguard</code>,
-              M1-C) is ever permitted to import <code className="text-primary">net</code>. Select
-              any stage along the rail to inspect its boundary and controls.
+              Click any component to inspect its security responsibilities, milestone status, and
+              enforced contracts. Only <code className="text-accent-cyan">internal/netguard</code>{' '}
+              (M1-C) will ever import <code className="text-primary">net</code>.
             </>
           }
           rightSlot={
-            <div className="flex items-center gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-accent-emerald">
+                <span className="h-2 w-2 rounded-full bg-[#43D9B5]" />
+                Implemented CLI
+              </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-accent-amber">
-                <span className="h-2 w-2 rounded-full bg-amber-500" />
-                Active in M1-A
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                Library (M1-E-R1)
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-accent-cyan">
-                <span className="h-2 w-2 rounded-full bg-blue-500" />
-                Planned (M1-B / M1-C)
+                <span className="h-2 w-2 rounded-full bg-[#60A5FA]" />
+                Planned
               </span>
             </div>
           }
         />
 
-        {/* Asymmetric Split Rail + Inspector */}
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
-          {/* Left Vertical Interactive Rail (5 cols) */}
+          {/* Left Interactive Rail */}
           <div
             role="tablist"
             aria-label="Execution boundary pipeline stages"
@@ -66,12 +79,25 @@ export function ArchitecturePipeline() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-7 left-[33px] top-7 w-px bg-gradient-to-b from-amber-500/45 via-blue-500/35 to-amber-500/45"
+              className="pointer-events-none absolute bottom-7 left-[33px] top-7 w-px bg-gradient-to-b from-[#43D9B5]/45 via-[#60A5FA]/35 to-[#26364B]"
             />
 
             {PIPELINE_NODES.map((node, index) => {
               const isSelected = node.id === selected.id;
-              const isM1A = node.status === 'm1a';
+              const selectedStyle =
+                node.status === 'implemented'
+                  ? 'border-[#43D9B5] bg-[#43D9B5]/10 shadow-[0_0_24px_rgba(67,217,181,0.12)]'
+                  : node.status === 'library'
+                    ? 'border-amber-400 bg-amber-400/10 shadow-[0_0_24px_rgba(251,191,36,0.1)]'
+                    : 'border-[#60A5FA] bg-[#60A5FA]/10 shadow-[0_0_24px_rgba(96,165,250,0.12)]';
+
+              const badgeBg = isSelected
+                ? node.status === 'implemented'
+                  ? 'bg-[#43D9B5] text-[#06131C]'
+                  : node.status === 'library'
+                    ? 'bg-amber-400 text-[#06131C]'
+                    : 'bg-[#60A5FA] text-[#06131C]'
+                : 'surface-alt text-secondary';
 
               return (
                 <button
@@ -81,38 +107,24 @@ export function ArchitecturePipeline() {
                   aria-selected={isSelected}
                   onClick={() => setSelectedId(node.id)}
                   className={`group relative flex w-full items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 ${
-                    isSelected
-                      ? isM1A
-                        ? 'border-amber-500 bg-amber-500/10 shadow-[0_0_24px_rgba(245,158,11,0.12)]'
-                        : 'border-blue-500 bg-blue-500/10 shadow-[0_0_24px_rgba(96,165,250,0.12)]'
-                      : 'surface-card hover:border-zinc-500/40'
+                    isSelected ? selectedStyle : 'surface-card hover:border-[#354A66]'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`tabular-nums relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
-                        isSelected
-                          ? isM1A
-                            ? 'bg-amber-500 text-zinc-950'
-                            : 'bg-blue-500 text-zinc-950'
-                          : 'surface-alt text-secondary'
-                      }`}
+                      className={`tabular-nums relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${badgeBg}`}
                     >
                       0{index + 1}
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-sm font-bold text-primary">
                           {node.title}
                         </h3>
                         <span
-                          className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-                            isM1A
-                              ? 'bg-amber-500/15 text-accent-amber'
-                              : 'bg-blue-500/15 text-accent-cyan'
-                          }`}
+                          className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${getStatusBadgeStyle(node.status)}`}
                         >
-                          {isM1A ? 'M1-A' : node.milestone}
+                          {node.milestone.split(' ')[0]}
                         </span>
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] text-secondary">
@@ -132,7 +144,7 @@ export function ArchitecturePipeline() {
             })}
           </div>
 
-          {/* Right Sticky Inspector Card (7 cols) */}
+          {/* Right Sticky Inspector */}
           <div className="space-y-5 lg:sticky lg:top-24 lg:col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
@@ -146,14 +158,12 @@ export function ArchitecturePipeline() {
               >
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold ${
-                      selected.status === 'm1a'
-                        ? 'border border-amber-500/40 bg-amber-500/10 text-accent-amber'
-                        : 'border border-blue-500/40 bg-blue-500/10 text-accent-cyan'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${getStatusBadgeStyle(selected.status)}`}
                   >
-                    {selected.status === 'm1a' ? (
+                    {selected.status === 'implemented' ? (
                       <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : selected.status === 'library' ? (
+                      <Package className="h-3.5 w-3.5" />
                     ) : (
                       <Clock className="h-3.5 w-3.5" />
                     )}
@@ -164,7 +174,7 @@ export function ArchitecturePipeline() {
                   </span>
                   <span className="tabular-nums ml-auto hidden items-center gap-1 font-mono text-[11px] text-muted sm:inline-flex">
                     <Layers className="h-3.5 w-3.5" />
-                    Stage {PIPELINE_NODES.findIndex((n) => n.id === selected.id) + 1} of{' '}
+                    Component {PIPELINE_NODES.findIndex((n) => n.id === selected.id) + 1} of{' '}
                     {PIPELINE_NODES.length}
                   </span>
                 </div>
@@ -172,7 +182,7 @@ export function ArchitecturePipeline() {
                 <h3 className="mt-5 font-display text-2xl font-bold text-primary">
                   {selected.title}
                 </h3>
-                <div className="mt-1 font-mono text-xs text-accent-amber">{selected.pkg}</div>
+                <div className="mt-1 font-mono text-xs text-accent-emerald">{selected.pkg}</div>
 
                 <p className="mt-4 text-base leading-relaxed text-secondary">{selected.summary}</p>
 
@@ -199,7 +209,7 @@ export function ArchitecturePipeline() {
                     {selected.controls.map((ctrl) => (
                       <span
                         key={ctrl}
-                        className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-medium text-accent-amber"
+                        className="rounded-lg border border-[#43D9B5]/30 bg-[#43D9B5]/10 px-2.5 py-1 font-mono text-xs font-medium text-accent-emerald"
                       >
                         {ctrl}
                       </span>
@@ -209,11 +219,11 @@ export function ArchitecturePipeline() {
               </motion.div>
             </AnimatePresence>
 
-            {/* M1-A Execution Boundary Guarantees */}
+            {/* Compile-Time Isolation Guarantees */}
             <div className="surface-card rounded-2xl p-5">
               <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-emerald">
                 <Lock className="h-3.5 w-3.5" />
-                <span>Compile-Time Enforced in M1-A</span>
+                <span>Verified in Current Offline CLI Build</span>
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {IMPOSSIBLE_IN_M1A.map((item) => (

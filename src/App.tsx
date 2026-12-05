@@ -1,22 +1,40 @@
 import { Component, Suspense, lazy, useEffect, type ReactNode } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { LandingPage } from './pages/LandingPage';
 import { ThemeProvider } from './context/ThemeContext';
 
+const FeaturesPage = lazy(() =>
+  import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage })),
+);
 const ArchitecturePage = lazy(() =>
   import('./pages/ArchitecturePage').then((m) => ({ default: m.ArchitecturePage })),
 );
-const SimulatorPage = lazy(() =>
-  import('./pages/SimulatorPage').then((m) => ({ default: m.SimulatorPage })),
+const UseCasesPage = lazy(() =>
+  import('./pages/UseCasesPage').then((m) => ({ default: m.UseCasesPage })),
 );
-const VerificationPage = lazy(() =>
-  import('./pages/VerificationPage').then((m) => ({ default: m.VerificationPage })),
+const IntegrationsPage = lazy(() =>
+  import('./pages/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })),
 );
-const SetupDownloadsPage = lazy(() =>
-  import('./pages/SetupDownloadsPage').then((m) => ({ default: m.SetupDownloadsPage })),
+const DocsPage = lazy(() =>
+  import('./pages/DocsPage').then((m) => ({ default: m.DocsPage })),
+);
+const PlaygroundPage = lazy(() =>
+  import('./pages/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })),
+);
+const DownloadsPage = lazy(() =>
+  import('./pages/DownloadsPage').then((m) => ({ default: m.DownloadsPage })),
+);
+const RoadmapPage = lazy(() =>
+  import('./pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })),
+);
+const SecurityPage = lazy(() =>
+  import('./pages/SecurityPage').then((m) => ({ default: m.SecurityPage })),
+);
+const ChangelogPage = lazy(() =>
+  import('./pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })),
 );
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
@@ -80,10 +98,19 @@ export function App() {
                 <Suspense fallback={null}>
                   <Routes>
                     <Route path="/" element={<LandingPage />} />
+                    <Route path="/features" element={<FeaturesPage />} />
                     <Route path="/architecture" element={<ArchitecturePage />} />
-                    <Route path="/simulator" element={<SimulatorPage />} />
-                    <Route path="/verification" element={<VerificationPage />} />
-                    <Route path="/setup" element={<SetupDownloadsPage />} />
+                    <Route path="/use-cases" element={<UseCasesPage />} />
+                    <Route path="/integrations" element={<IntegrationsPage />} />
+                    <Route path="/docs" element={<DocsPage />} />
+                    <Route path="/playground" element={<PlaygroundPage />} />
+                    <Route path="/downloads" element={<DownloadsPage />} />
+                    <Route path="/roadmap" element={<RoadmapPage />} />
+                    <Route path="/security" element={<SecurityPage />} />
+                    <Route path="/changelog" element={<ChangelogPage />} />
+                    <Route path="/simulator" element={<Navigate to="/playground" replace />} />
+                    <Route path="/setup" element={<Navigate to="/downloads" replace />} />
+                    <Route path="/verification" element={<Navigate to="/roadmap" replace />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>

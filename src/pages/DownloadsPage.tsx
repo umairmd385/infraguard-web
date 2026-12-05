@@ -1,26 +1,18 @@
 import { motion } from 'framer-motion';
-import { AlertTriangle, Terminal, ExternalLink } from 'lucide-react';
+import { AlertTriangle, Terminal, ExternalLink, ShieldAlert } from 'lucide-react';
 import { RELEASE_META } from '../data/infraguard';
 import { BrandLogo } from '../components/BrandLogo';
 import { BinaryDownloadsPanel } from '../components/setup/BinaryDownloadsPanel';
-import { ConfigBuilderPanel } from '../components/setup/ConfigBuilderPanel';
 import { ExitCodeMatrix } from '../components/setup/ExitCodeMatrix';
 import { CodeWindow } from '../components/ui/CodeWindow';
 import { PageHeader } from '../components/ui/PageHeader';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-const SETUP_STEPS = [
-  { num: '01', title: 'Download & Verify', href: '#downloads', desc: 'SHA-256 + binary' },
-  { num: '02', title: 'Qualify Host', href: '#host-setup', desc: 'doctor + 0700 dir' },
-  { num: '03', title: 'Build Config', href: '#config-builder', desc: 'Strict YAML v1' },
-  { num: '04', title: 'Exit Precedence', href: '#exit-matrix', desc: 'Build & codes' },
-];
-
-export function SetupDownloadsPage() {
+export function DownloadsPage() {
   usePageMeta({
-    title: 'Setup & Downloads — InfraGuard',
+    title: 'Downloads & Provenance — InfraGuard',
     description:
-      'Download the compiled InfraGuard M1-A Linux binary, verify SHA-256 digests, configure an ADR-0012 trusted directory, and build a validated YAML configuration.',
+      'Download the verified M1-A Linux amd64 pre-release binary snapshot, inspect SHA-256 digests, build M1-E-R1 from source, and verify ADR-0012 trusted directory setup.',
   });
 
   const doctorCmd = 'env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG infraguard doctor';
@@ -33,48 +25,42 @@ env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG infraguard validate --config "$H
 cd infraguard
 go mod verify
 make build
-make verify`;
+./bin/infraguard doctor`;
 
   return (
     <div className="pb-24">
       <PageHeader
-        breadcrumb="Setup & Downloads"
-        eyebrow={`Setup & Binary Artifacts · ${RELEASE_META.milestone}`}
-        eyebrowTone="amber"
-        title="Download & Qualify InfraGuard"
-        description={
-          <>
-            Download the compiled <code className="text-accent-amber">linux/amd64</code> binary,
-            verify its SHA-256 digest, establish an ADR-0012 trusted directory, and build a
-            strict-validated YAML configuration.
-          </>
-        }
+        breadcrumb="Downloads"
+        eyebrow={`Artifact Provenance · Repo at ${RELEASE_META.currentMilestone}`}
+        eyebrowTone="emerald"
+        title="Downloads & Artifact Verification"
+        description="Inspect source commit provenance, SHA-256 digests, and known limitations. Pre-built artifacts below correspond to the accepted M1-A Linux amd64 snapshot."
         aside={
           <div className="code-surface flex items-center gap-4 rounded-2xl p-4">
-            <BrandLogo className="h-16 w-16 shrink-0 drop-shadow-[0_0_16px_rgba(245,158,11,0.22)]" />
+            <BrandLogo className="h-14 w-14 shrink-0" />
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                Brand Kit
+              <div className="font-mono text-[11px] uppercase tracking-wider text-[#9FB0C7]">
+                Brand Assets
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px]">
                 <a
                   href="/brand/infraguard-mark.svg"
                   download
-                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-zinc-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+                  className="rounded-md border border-[#26364B] bg-[#111C2D] px-2 py-1 text-[#9FB0C7] transition-colors hover:border-[#43D9B5]/50 hover:text-[#43D9B5]"
                 >
                   mark.svg
                 </a>
                 <a
                   href="/brand/infraguard-lockup.svg"
                   download
-                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-zinc-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+                  className="rounded-md border border-[#26364B] bg-[#111C2D] px-2 py-1 text-[#9FB0C7] transition-colors hover:border-[#43D9B5]/50 hover:text-[#43D9B5]"
                 >
                   lockup.svg
                 </a>
                 <a
                   href="/brand/infraguard-logo.png"
                   download
-                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-zinc-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+                  className="rounded-md border border-[#26364B] bg-[#111C2D] px-2 py-1 text-[#9FB0C7] transition-colors hover:border-[#43D9B5]/50 hover:text-[#43D9B5]"
                 >
                   emblem.png
                 </a>
@@ -88,45 +74,25 @@ make verify`;
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
+          className="space-y-4"
         >
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-accent-amber">
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-accent-amber">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              <strong>Pre-Release Scope:</strong> M1-A validates config &amp; probes host kernel
-              features (<code>version</code>, <code>validate</code>, <code>doctor</code>). Network
-              assessment arrives in M1-C / M2.
+              <strong>Not Production Software:</strong> InfraGuard is pre-release. The bundled
+              download is an unsigned <strong>M1-A</strong> snapshot (`version`, `validate`,
+              `doctor`, `help`). Newer <strong>M1-B</strong> (`plan`) and <strong>M1-E-R1</strong>{' '}
+              candidates should be compiled directly from source until release signing (M10).
             </span>
-          </div>
-
-          <div
-            className="hairline-grid grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2 lg:grid-cols-4"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
-            {SETUP_STEPS.map((step) => (
-              <a
-                key={step.num}
-                href={step.href}
-                className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--bg-surface-alt)]"
-                style={{ backgroundColor: 'var(--bg-surface)' }}
-              >
-                <span className="tabular-nums flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/12 font-mono text-xs font-bold text-accent-amber">
-                  {step.num}
-                </span>
-                <div>
-                  <div className="text-xs font-semibold text-primary">{step.title}</div>
-                  <div className="font-mono text-[11px] text-secondary">{step.desc}</div>
-                </div>
-              </a>
-            ))}
           </div>
         </motion.div>
 
         <BinaryDownloadsPanel />
 
+        {/* Host & Trusted Directory Setup */}
         <section id="host-setup" className="mt-14 scroll-mt-20">
           <h2 className="font-display text-2xl font-bold text-primary">
-            2. Guided Host &amp; Directory Setup (ADR-0012)
+            2. Host Qualification &amp; Trusted Directory Setup (ADR-0012)
           </h2>
           <p className="mt-2 max-w-3xl text-sm text-secondary">
             InfraGuard refuses tampered environments or configs inside group/world-writable
@@ -138,7 +104,7 @@ make verify`;
             <div className="surface-card flex flex-col justify-between rounded-2xl p-6">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 font-mono text-xs font-bold text-accent-amber">
+                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-[#43D9B5]/15 font-mono text-xs font-bold text-accent-emerald">
                     01
                   </span>
                   <h3 className="font-display text-lg font-semibold text-primary">
@@ -150,13 +116,12 @@ make verify`;
                   Boundary <strong>B7</strong> refuses startup (Exit 6) if{' '}
                   <code className="text-accent-amber">SSL_CERT_FILE</code>,{' '}
                   <code className="text-accent-amber">SSL_CERT_DIR</code>, or{' '}
-                  <code className="text-accent-amber">GODEBUG</code> are set. Use{' '}
-                  <code className="text-primary">env -u</code> if your shell or CI injects them.
+                  <code className="text-accent-amber">GODEBUG</code> are set.
                 </p>
               </div>
 
               <CodeWindow className="mt-4" title="Host probe" copyText={doctorCmd}>
-                <pre className="overflow-x-auto p-4 font-mono text-xs text-emerald-300">
+                <pre className="overflow-x-auto p-4 font-mono text-xs text-[#43D9B5]">
                   <code>{doctorCmd}</code>
                 </pre>
               </CodeWindow>
@@ -165,7 +130,7 @@ make verify`;
             <div className="surface-card flex flex-col justify-between rounded-2xl p-6">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/15 font-mono text-xs font-bold text-accent-cyan">
+                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-[#60A5FA]/15 font-mono text-xs font-bold text-accent-cyan">
                     02
                   </span>
                   <h3 className="font-display text-lg font-semibold text-primary">
@@ -181,7 +146,7 @@ make verify`;
               </div>
 
               <CodeWindow className="mt-4" title="Trusted path setup" copyText={trustedDirCmd}>
-                <pre className="overflow-x-auto p-4 font-mono text-xs text-amber-200">
+                <pre className="overflow-x-auto p-4 font-mono text-xs text-[#60A5FA]">
                   <code>{trustedDirCmd}</code>
                 </pre>
               </CodeWindow>
@@ -189,33 +154,40 @@ make verify`;
           </div>
         </section>
 
-        <ConfigBuilderPanel />
-
+        {/* Source Build & Exit Codes */}
         <section id="exit-matrix" className="mt-14 grid scroll-mt-20 gap-6 lg:grid-cols-12">
           <div className="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
             <div>
               <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-accent-amber" />
+                <Terminal className="h-4 w-4 text-accent-cyan" />
                 <h2 className="font-display text-xl font-bold text-primary">Build from Source</h2>
               </div>
               <p className="mt-2 text-xs text-secondary">
-                Requires Go <code className="text-primary">{RELEASE_META.goVersion}</code>.
-                Verifies module checksums, builds <code className="text-primary">bin/infraguard</code>
-                , and runs race-checked tests &amp; <code className="text-primary">go vet</code>.
+                Requires Go <code className="text-primary">{RELEASE_META.goVersion}</code> (exact
+                pinned toolchain). Verifies module checksums and builds{' '}
+                <code className="text-primary">bin/infraguard</code>.
               </p>
 
               <CodeWindow className="mt-4" title="Source build" copyText={buildFromSourceCmd}>
-                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E5EDF8]">
                   <code>{buildFromSourceCmd}</code>
                 </pre>
               </CodeWindow>
+
+              <div className="surface-alt mt-4 flex items-start gap-2 rounded-xl p-3 text-[11px] text-secondary">
+                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-amber" />
+                <span>
+                  Known limitations: unsigned snapshot; Linux 5.6+ required; arm64 runtime
+                  qualification pending.
+                </span>
+              </div>
             </div>
 
             <a
               href={RELEASE_META.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-amber hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-emerald hover:underline"
             >
               <span>Browse source on GitHub</span>
               <ExternalLink className="h-3.5 w-3.5" />

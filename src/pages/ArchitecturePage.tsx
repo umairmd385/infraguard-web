@@ -9,9 +9,9 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ArchitecturePage() {
   usePageMeta({
-    title: 'Trust Architecture — InfraGuard',
+    title: 'Architecture Explorer — InfraGuard',
     description:
-      'Explore InfraGuard trust boundaries (B7, B1, B5), single-gate netguard isolation, TOCTOU-resistant openat2 directory traversal, and denylisted cloud metadata endpoints.',
+      'Explore InfraGuard trust boundaries (B7, B1, B5), authorization snapshots, M1-E-R1 storage and audit libraries, openat2 path traversal, and cloud metadata denylists.',
   });
 
   return (
@@ -19,33 +19,32 @@ export function ArchitecturePage() {
       <PageHeader
         breadcrumb="Architecture"
         eyebrow="Trust Boundaries · B7 / B1 / B5"
-        eyebrowTone="amber"
-        title="Zero-Trust Execution Architecture"
+        eyebrowTone="emerald"
+        title="Security-First Architecture Explorer"
         description={
           <>
-            InfraGuard separates untrusted inputs from execution through strict kernel gates. In{' '}
-            <strong className="text-primary">M1-A</strong>, zero network or subprocess packages are
-            linked; only <code className="text-accent-cyan">internal/netguard</code> (M1-C) will
-            ever import <code className="text-primary">net</code>.
+            The trust boundary lives in InfraGuard&apos;s authorization, audit, and storage layers—not
+            in any single check. Inspect implemented components versus planned execution layers
+            below.
           </>
         }
         aside={
           <div className="flex flex-wrap gap-2">
             <a
               href="#architecture"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
             >
-              Pipeline Rail
+              Architecture Explorer
             </a>
             <a
               href="#path-walk"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
             >
               openat2 Walk
             </a>
             <a
               href="#cloud-denylist"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
             >
               IMDS Denylist
             </a>
@@ -53,10 +52,8 @@ export function ArchitecturePage() {
         }
       />
 
-      {/* Interactive 6-Stage Pipeline */}
       <ArchitecturePipeline />
 
-      {/* ADR-0012 Kernel Path Walk */}
       <section
         id="path-walk"
         className="scroll-mt-20 border-t py-18"
@@ -67,7 +64,6 @@ export function ArchitecturePage() {
         </div>
       </section>
 
-      {/* Cloud Metadata Denylist & Pure Netaddr Guard */}
       <section
         id="cloud-denylist"
         className="scroll-mt-20 border-t py-18"
@@ -128,12 +124,12 @@ export function ArchitecturePage() {
                 className="mt-6 flex items-center justify-between border-t pt-4"
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
-                <span className="font-mono text-xs text-muted">Next Page</span>
+                <span className="font-mono text-xs text-muted">Next</span>
                 <Link
-                  to="/simulator"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-amber hover:underline"
+                  to="/security"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-emerald hover:underline"
                 >
-                  <span>Config &amp; Exit Simulator</span>
+                  <span>Security &amp; Threat Model</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>

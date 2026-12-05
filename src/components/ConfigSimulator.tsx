@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Ban, AlertOctagon, ShieldAlert, ArrowUpRight } from 'lucide-react';
+import { CheckCircle2, Ban, AlertOctagon, ShieldAlert } from 'lucide-react';
 import { CONFIG_SCENARIOS, RESOURCE_LIMITS } from '../data/infraguard';
 import { CodeWindow, YamlCodeBlock } from './ui/CodeWindow';
 import { SectionHeader } from './ui/SectionHeader';
@@ -19,10 +18,10 @@ export function ConfigSimulator() {
   const scenario = CONFIG_SCENARIOS.find((s) => s.id === selectedId) ?? CONFIG_SCENARIOS[0];
 
   const badgeStyles = {
-    ok: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
-    invalid: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+    ok: 'border-[#43D9B5]/40 bg-[#43D9B5]/15 text-[#43D9B5]',
+    invalid: 'border-amber-400/40 bg-amber-400/15 text-amber-300',
     unauthorized: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
-    unmet: 'border-purple-500/40 bg-purple-500/15 text-purple-300',
+    unmet: 'border-purple-400/40 bg-purple-400/15 text-purple-300',
   }[scenario.exitKind];
 
   const ExitIcon = {
@@ -37,27 +36,17 @@ export function ConfigSimulator() {
   return (
     <section
       id="simulator"
-      className="scroll-mt-20 border-b py-18"
+      className="scroll-mt-20 border-y py-18"
       style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-subtle)' }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="Interactive Refusal Scenarios"
-          eyebrowTone="amber"
-          title="Strict YAML & Bounded Diagnostics"
-          description="Select an input edge case to inspect exact stdout/stderr lines, blocked parser gates, and deterministic exit codes."
-          rightSlot={
-            <Link
-              to="/setup#config-builder"
-              className="surface-card inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:border-amber-500/45 hover:text-accent-amber"
-            >
-              <span>Test Custom YAML in Builder</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          }
+          eyebrow="Refusal & Diagnostics Simulator"
+          eyebrowTone="cyan"
+          title="Strict YAML & Deterministic Refusals"
+          description="Select an edge case to inspect exact CLI stdout/stderr output, blocked parser gates, and deterministic exit codes."
         />
 
-        {/* Scenario Selector Tabs */}
         <div role="tablist" aria-label="Config validation scenarios" className="mt-8 flex flex-wrap gap-2">
           {CONFIG_SCENARIOS.map((item) => {
             const active = item.id === scenario.id;
@@ -70,14 +59,14 @@ export function ConfigSimulator() {
                 onClick={() => setSelectedId(item.id)}
                 className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs transition-all ${
                   active
-                    ? 'border-amber-500 bg-amber-500/15 font-semibold text-primary shadow-[0_0_20px_rgba(245,158,11,0.12)]'
+                    ? 'border-[#43D9B5] bg-[#43D9B5]/12 font-semibold text-primary shadow-[0_0_20px_rgba(67,217,181,0.12)]'
                     : 'surface-card font-medium text-secondary hover:text-primary'
                 }`}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
                     item.exitCode === 0
-                      ? 'bg-emerald-400'
+                      ? 'bg-[#43D9B5]'
                       : item.exitCode === 3
                         ? 'bg-rose-400'
                         : item.exitCode === 6
@@ -91,7 +80,6 @@ export function ConfigSimulator() {
           })}
         </div>
 
-        {/* Split IDE Window + Execution Result */}
         <AnimatePresence mode="wait">
           <motion.div
             key={scenario.id}
@@ -102,24 +90,22 @@ export function ConfigSimulator() {
             transition={{ duration: 0.18 }}
             className="mt-6 grid gap-6 lg:grid-cols-12"
           >
-            {/* Left: Syntax-Highlighted Numbered YAML */}
             <CodeWindow
               className="lg:col-span-6"
               showTrafficLights
               title="$HOME/infraguard-config/audit.yaml"
-              badge={<span className="font-mono text-[11px] text-zinc-400">ADR-0005</span>}
+              badge={<span className="font-mono text-[11px] text-[#9FB0C7]">ADR-0005</span>}
               copyText={scenario.yaml}
               copyLabel="Copy YAML"
             >
               <YamlCodeBlock yaml={scenario.yaml} keyPrefix={scenario.id} />
             </CodeWindow>
 
-            {/* Right: Binary Output */}
             <CodeWindow
               className="lg:col-span-6"
               title={
-                <span className="text-zinc-400">
-                  Gate: <strong className="text-zinc-100">{scenario.stageBlocked}</strong>
+                <span className="text-[#9FB0C7]">
+                  Gate: <strong className="text-[#E5EDF8]">{scenario.stageBlocked}</strong>
                 </span>
               }
               badge={
@@ -134,16 +120,16 @@ export function ConfigSimulator() {
               copyLabel="Copy Cmd"
               footer={
                 <div className="space-y-1.5">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#60A5FA]">
                     {THREAT_CLASS_MAP[scenario.id] ?? 'SECURITY GATE'}
                   </div>
-                  <p className="text-xs leading-relaxed text-zinc-300">{scenario.explanation}</p>
+                  <p className="text-xs leading-relaxed text-[#9FB0C7]">{scenario.explanation}</p>
                 </div>
               }
             >
               <div className="p-5 font-mono text-xs leading-relaxed">
-                <div className="break-all text-zinc-300">
-                  <span className="select-none text-amber-400">$ </span>
+                <div className="break-all text-[#E5EDF8]">
+                  <span className="select-none text-[#43D9B5]">$ </span>
                   {scenario.envPrefix && (
                     <span className="text-purple-300">{scenario.envPrefix}</span>
                   )}
@@ -152,7 +138,7 @@ export function ConfigSimulator() {
 
                 <div className="mt-4 space-y-1.5">
                   {scenario.stdout.map((line) => (
-                    <div key={line} className="text-emerald-300">
+                    <div key={line} className="text-[#43D9B5]">
                       {line}
                     </div>
                   ))}
@@ -167,7 +153,6 @@ export function ConfigSimulator() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Structural Resource Limits Strip */}
         <div className="mt-10">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-secondary">
@@ -182,7 +167,7 @@ export function ConfigSimulator() {
                 <div className="tabular-nums mt-1 font-mono text-lg font-bold text-primary">
                   {limit.value}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-accent-amber">
+                <div className="mt-0.5 font-mono text-[11px] text-accent-emerald">
                   {limit.scope}
                 </div>
               </div>

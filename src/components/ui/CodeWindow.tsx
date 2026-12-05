@@ -22,20 +22,20 @@ export function YamlCodeBlock({ yaml, keyPrefix = 'yaml' }: YamlCodeBlockProps) 
 
         return (
           <div key={`${keyPrefix}-${idx}`} className="flex gap-4">
-            <span className="tabular-nums w-5 shrink-0 select-none text-right text-[11px] text-zinc-600">
+            <span className="tabular-nums w-5 shrink-0 select-none text-right text-[11px] text-[#5B708B]">
               {idx + 1}
             </span>
             <span className="whitespace-pre">
               {colonIdx > 0 ? (
                 <>
-                  <span className="text-amber-300">{codePart.slice(0, colonIdx)}</span>
-                  <span className="text-zinc-500">:</span>
-                  <span className="text-zinc-100">{codePart.slice(colonIdx + 1)}</span>
+                  <span className="text-[#60A5FA]">{codePart.slice(0, colonIdx)}</span>
+                  <span className="text-[#6E829D]">:</span>
+                  <span className="text-[#E5EDF8]">{codePart.slice(colonIdx + 1)}</span>
                 </>
               ) : (
-                <span className="text-emerald-300">{codePart}</span>
+                <span className="text-[#43D9B5]">{codePart}</span>
               )}
-              {commentPart && <span className="italic text-zinc-500">{commentPart}</span>}
+              {commentPart && <span className="italic text-[#6E829D]">{commentPart}</span>}
             </span>
           </div>
         );
@@ -77,12 +77,12 @@ export function CodeWindow({
           <div className="flex min-w-0 items-center gap-2">
             {showTrafficLights && (
               <div className="mr-1 flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#26364B]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#26364B]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#26364B]" />
               </div>
             )}
-            <div className="truncate font-mono text-xs text-zinc-200">{title}</div>
+            <div className="truncate font-mono text-xs text-[#E5EDF8]">{title}</div>
           </div>
 
           <div className="flex items-center gap-2">

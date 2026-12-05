@@ -10,7 +10,7 @@ export function NotFoundPage() {
 
   return (
     <div className="bg-security-grid flex min-h-[65vh] flex-col items-center justify-center px-4 text-center">
-      <p className="font-mono text-sm font-semibold text-accent-amber">404 · ROUTE NOT FOUND</p>
+      <p className="font-mono text-sm font-semibold text-accent-cyan">404 · ROUTE NOT FOUND</p>
       <h1 className="mt-3 font-display text-3xl font-bold text-primary sm:text-4xl">
         Page not found
       </h1>
@@ -25,18 +25,19 @@ export function NotFoundPage() {
           className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Overview</span>
+          <span>Home</span>
         </Link>
         {[
           { label: 'Architecture', to: '/architecture' },
-          { label: 'Simulator', to: '/simulator' },
-          { label: 'Verification', to: '/verification' },
-          { label: 'Setup & Downloads', to: '/setup' },
+          { label: 'Documentation', to: '/docs' },
+          { label: 'Playground', to: '/playground' },
+          { label: 'Roadmap', to: '/roadmap' },
+          { label: 'Downloads', to: '/downloads' },
         ].map((item) => (
           <Link
             key={item.to}
             to={item.to}
-            className="surface-card rounded-xl px-4 py-2 text-xs font-medium text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
+            className="surface-card rounded-xl px-4 py-2 text-xs font-medium text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
           >
             {item.label}
           </Link>

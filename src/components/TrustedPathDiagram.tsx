@@ -146,12 +146,12 @@ export function TrustedPathDiagram() {
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div>
-          <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-accent-amber">
+          <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-accent-cyan">
             <FolderLock className="h-3.5 w-3.5" />
             <span>ADR-0012 · Kernel-Locked Path Walk</span>
           </div>
           <h3 className="mt-2 font-display text-2xl font-bold text-primary">
-            TOCTOU-Resistant <code className="text-accent-amber">openat2</code> Directory Chain
+            TOCTOU-Resistant <code className="text-accent-emerald">openat2</code> Directory Chain
           </h3>
           <p className="mt-1.5 max-w-2xl text-sm text-secondary">
             Unlike tools that call <code className="text-primary">os.ReadFile</code>, InfraGuard
@@ -161,7 +161,6 @@ export function TrustedPathDiagram() {
           </p>
         </div>
 
-        {/* Scenario Pills */}
         <div role="tablist" aria-label="Directory walk test scenarios" className="flex flex-wrap gap-2">
           {(Object.keys(SCENARIOS) as PathScenario[]).map((key) => {
             const selected = scenario === key;
@@ -175,7 +174,7 @@ export function TrustedPathDiagram() {
                 className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-all ${
                   selected
                     ? key === 'trusted'
-                      ? 'border-emerald-500 bg-emerald-500/15 font-semibold text-accent-emerald'
+                      ? 'border-[#43D9B5] bg-[#43D9B5]/15 font-semibold text-accent-emerald'
                       : 'border-rose-500 bg-rose-500/15 font-semibold text-accent-rose'
                     : 'surface-alt text-secondary hover:text-primary'
                 }`}
@@ -187,7 +186,6 @@ export function TrustedPathDiagram() {
         </div>
       </div>
 
-      {/* Animated Chain */}
       <div className={`mt-6 grid gap-3 sm:grid-cols-2 ${gridColsClass}`}>
         {active.hops.map((hop, idx) => {
           const isPass = hop.status === 'pass';
@@ -202,7 +200,7 @@ export function TrustedPathDiagram() {
               transition={{ delay: idx * 0.05, duration: 0.22 }}
               className={`relative flex flex-col justify-between rounded-xl border p-4 ${
                 isPass
-                  ? 'border-emerald-500/35 bg-emerald-500/[0.06]'
+                  ? 'border-[#43D9B5]/35 bg-[#43D9B5]/[0.06]'
                   : isFail
                     ? 'border-rose-500/55 bg-rose-500/[0.08] shadow-[0_0_24px_rgba(244,63,94,0.14)]'
                     : 'surface-alt opacity-60'
@@ -246,7 +244,7 @@ export function TrustedPathDiagram() {
               <div
                 className={`mt-3 rounded-md px-2 py-1 font-mono text-[11px] leading-snug ${
                   isPass
-                    ? 'bg-emerald-500/15 text-accent-emerald'
+                    ? 'bg-[#43D9B5]/15 text-accent-emerald'
                     : isFail
                       ? 'bg-rose-500/15 text-accent-rose'
                       : 'surface-alt text-muted'
@@ -259,11 +257,10 @@ export function TrustedPathDiagram() {
         })}
       </div>
 
-      {/* Verdict Footer */}
       <div
         className={`mt-5 flex flex-col justify-between gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center ${
           active.exitCode === 0
-            ? 'border-emerald-500/30 bg-emerald-500/10 text-accent-emerald'
+            ? 'border-[#43D9B5]/30 bg-[#43D9B5]/10 text-accent-emerald'
             : 'border-rose-500/30 bg-rose-500/10 text-accent-rose'
         }`}
       >
@@ -275,7 +272,7 @@ export function TrustedPathDiagram() {
           )}
           <span className="text-primary">{active.summary}</span>
         </div>
-        <span className="shrink-0 rounded-md bg-zinc-950 px-2.5 py-1 font-mono text-xs font-semibold text-zinc-100">
+        <span className="shrink-0 rounded-md bg-[#080E18] px-2.5 py-1 font-mono text-xs font-semibold text-[#E5EDF8]">
           {active.errName}
         </span>
       </div>

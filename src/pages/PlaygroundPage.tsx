@@ -1,54 +1,55 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Wrench } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
+import { ConfigBuilderPanel } from '../components/setup/ConfigBuilderPanel';
 import { ConfigSimulator } from '../components/ConfigSimulator';
 import { ExitCodeMatrix } from '../components/setup/ExitCodeMatrix';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-export function SimulatorPage() {
+export function PlaygroundPage() {
   usePageMeta({
-    title: 'Config & Exit Simulator — InfraGuard',
+    title: 'Configuration Playground & Simulator — InfraGuard',
     description:
-      'Simulate InfraGuard M1-A strict YAML validation, structural resource caps, hostile environment refusal, and deterministic exit codes 0 through 7.',
+      'Educational client-side YAML configuration generator, fail-closed refusal simulator, and deterministic exit code reference for InfraGuard.',
   });
 
   return (
     <div>
       <PageHeader
-        breadcrumb="Simulator"
-        eyebrow="Fail-Closed Diagnostics · M1-A"
-        eyebrowTone="amber"
-        title="Config Simulator & Exit Precedence"
-        description="Inspect real M1-A refusal behavior across schema typos, missing grants, blocked cloud metadata resolvers, and hostile environment variables."
+        breadcrumb="Playground"
+        eyebrow="Interactive Sandbox · Zero Network Requests"
+        eyebrowTone="cyan"
+        title="Configuration Playground & Refusal Simulator"
+        description="Experiment with YAML v1 scope, authorization rules, and M1-A refusal behavior locally in your browser."
         aside={
           <Link
-            to="/setup#config-builder"
-            className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all"
+            to="/downloads"
+            className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
           >
-            <Wrench className="h-3.5 w-3.5" />
-            <span>Open Interactive YAML Builder</span>
+            <Download className="h-3.5 w-3.5" />
+            <span>Get Binary Snapshot</span>
           </Link>
         }
       />
 
-      {/* Interactive YAML & CLI Output Simulator + Resource Caps */}
+      <ConfigBuilderPanel />
+
       <ConfigSimulator />
 
-      {/* Deterministic Exit Code Matrix */}
       <section id="exit-codes" className="scroll-mt-20 py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="S13 · Deterministic Outcomes"
-            eyebrowTone="amber"
+            eyebrowTone="emerald"
             title="Exit Code Reference & Precedence"
             description="When multiple errors exist, InfraGuard reports the earliest failing boundary in strict precedence order."
             rightSlot={
               <Link
-                to="/verification"
-                className="surface-card inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:border-amber-500/40 hover:text-accent-amber"
+                to="/docs"
+                className="surface-card inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:border-[#43D9B5]/45"
               >
-                <span>Verification &amp; Coverage</span>
+                <span>Read CLI Documentation</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             }
@@ -80,7 +81,7 @@ export function SimulatorPage() {
                       className="surface-alt flex items-center justify-between rounded-xl px-3.5 py-2.5 font-mono text-xs"
                     >
                       <span className="text-primary">{item.step}</span>
-                      <span className="font-semibold text-accent-amber">{item.code}</span>
+                      <span className="font-semibold text-accent-emerald">{item.code}</span>
                     </li>
                   ))}
                 </ol>

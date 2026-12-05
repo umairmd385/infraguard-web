@@ -21,7 +21,7 @@ const TONE_MAP = {
 export function PageHeader({
   breadcrumb,
   eyebrow,
-  eyebrowTone = 'amber',
+  eyebrowTone = 'emerald',
   title,
   description,
   aside,
@@ -35,7 +35,7 @@ export function PageHeader({
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-1.5 font-mono text-xs text-muted">
           <Link to="/" className="transition-colors hover:text-primary">
-            Overview
+            Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5 opacity-60" />
           <span className="text-secondary">{breadcrumb}</span>

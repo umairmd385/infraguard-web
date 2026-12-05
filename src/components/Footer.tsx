@@ -13,22 +13,24 @@ export function Footer() {
       }}
     >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-2">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
             <div className="flex items-center gap-2.5">
               <BrandLogo className="h-8 w-8" />
               <span className="font-display text-lg font-bold text-primary">InfraGuard</span>
-              <span className="surface-alt rounded px-2 py-0.5 font-mono text-[11px] text-secondary">
-                {RELEASE_META.milestone}
+              <span className="surface-alt rounded px-2 py-0.5 font-mono text-[11px] text-accent-emerald">
+                {RELEASE_META.currentMilestone}
               </span>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-secondary">
-              A fail-closed, Linux-hardened infrastructure security auditor built in Go.
-              Current milestone M1-A implements host qualification, descriptor-locked file
-              reading, strict YAML validation, and bounded secret redaction—with zero
-              network or subprocess execution capability.
+              A security-first, Apache-2.0 infrastructure assessment framework written in Go.
+              Current capabilities implement strict YAML validation, explicit authorization grants,
+              offline planning (<code className="text-primary">validate</code>,{' '}
+              <code className="text-primary">plan</code>,{' '}
+              <code className="text-primary">doctor</code>), and storage/audit libraries awaiting
+              final qualification.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-accent-amber">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-1.5 text-xs text-accent-amber">
               <Lock className="h-3.5 w-3.5 shrink-0" />
               <span>
                 A valid configuration is not an authorization, and exit 0 never proves a system is
@@ -37,55 +39,89 @@ export function Footer() {
             </div>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">Pages</h3>
+          <div className="md:col-span-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">Product</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-secondary">
               <li>
-                <Link to="/" className="transition-colors hover:text-accent-amber">
-                  Overview
+                <Link to="/" className="transition-colors hover:text-accent-emerald">
+                  Home
                 </Link>
               </li>
               <li>
-                <Link to="/architecture" className="transition-colors hover:text-accent-amber">
-                  Trust Architecture &amp; openat2
+                <Link to="/features" className="transition-colors hover:text-accent-emerald">
+                  Features
                 </Link>
               </li>
               <li>
-                <Link to="/simulator" className="transition-colors hover:text-accent-amber">
-                  Config &amp; Exit Simulator
+                <Link to="/use-cases" className="transition-colors hover:text-accent-emerald">
+                  Use Cases
                 </Link>
               </li>
               <li>
-                <Link to="/verification" className="transition-colors hover:text-accent-amber">
-                  Verification &amp; Roadmap
+                <Link to="/integrations" className="transition-colors hover:text-accent-emerald">
+                  Integrations
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/setup"
-                  className="inline-flex items-center gap-1.5 font-semibold text-accent-amber transition-colors hover:underline"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Setup &amp; Binary Downloads
+                <Link to="/playground" className="transition-colors hover:text-accent-emerald">
+                  Playground
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
+          <div className="md:col-span-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Build Artifacts
+              Architecture &amp; Docs
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-secondary">
-              <li className="font-mono text-xs">
-                Go {RELEASE_META.goVersion} · {RELEASE_META.license}
+              <li>
+                <Link to="/architecture" className="transition-colors hover:text-accent-emerald">
+                  Architecture Explorer
+                </Link>
               </li>
-              <li className="font-mono text-xs">HEAD: {RELEASE_META.commit}</li>
+              <li>
+                <Link to="/docs" className="transition-colors hover:text-accent-emerald">
+                  Documentation
+                </Link>
+              </li>
+              <li>
+                <Link to="/security" className="transition-colors hover:text-accent-emerald">
+                  Security &amp; Threat Model
+                </Link>
+              </li>
+              <li>
+                <Link to="/roadmap" className="transition-colors hover:text-accent-emerald">
+                  Roadmap &amp; Gates
+                </Link>
+              </li>
+              <li>
+                <Link to="/changelog" className="transition-colors hover:text-accent-emerald">
+                  Changelog
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Artifacts
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-secondary">
+              <li>
+                <Link
+                  to="/downloads"
+                  className="inline-flex items-center gap-1.5 font-semibold text-accent-emerald transition-colors hover:underline"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Downloads
+                </Link>
+              </li>
               <li>
                 <a
                   href="/downloads/SHA256SUMS.txt"
                   download
-                  className="transition-colors hover:text-accent-amber"
+                  className="transition-colors hover:text-accent-emerald"
                 >
                   SHA256SUMS.txt
                 </a>
@@ -94,7 +130,7 @@ export function Footer() {
                 <a
                   href="/downloads/example.yaml"
                   download
-                  className="transition-colors hover:text-accent-amber"
+                  className="transition-colors hover:text-accent-emerald"
                 >
                   example.yaml
                 </a>
@@ -103,7 +139,7 @@ export function Footer() {
                 <a
                   href="/downloads/LICENSE"
                   download
-                  className="transition-colors hover:text-accent-amber"
+                  className="transition-colors hover:text-accent-emerald"
                 >
                   Apache-2.0 LICENSE
                 </a>
@@ -113,9 +149,9 @@ export function Footer() {
                   href={RELEASE_META.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-accent-amber"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-accent-emerald"
                 >
-                  <span>GitHub Repository</span>
+                  <span>GitHub</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
@@ -128,10 +164,10 @@ export function Footer() {
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <p>
-            Licensed under {RELEASE_META.license}. Binary SHA-256:{' '}
-            <code className="text-secondary">{RELEASE_META.binarySha256.slice(0, 16)}…</code>
+            Licensed under {RELEASE_META.license} · Go {RELEASE_META.goVersion} · Pre-release (no
+            network assessment implemented).
           </p>
-          <p>Linux 5.6+ (amd64 primary · arm64 preview · macOS/Windows compile-only)</p>
+          <p>Linux 5.6+ (openat2 + renameat2)</p>
         </div>
       </div>
     </footer>

@@ -27,13 +27,13 @@ const DIRECT_DEPS = [
 
 const BANNED_IMPORTS = ['net', 'net/http', 'crypto/tls', 'os/exec'] as const;
 
-export function VerificationPage() {
+export function RoadmapPage() {
   const [pkgFilter, setPkgFilter] = useState<PkgFilter>('all');
 
   usePageMeta({
-    title: 'Verification & Roadmap — InfraGuard',
+    title: 'Roadmap & Qualification — InfraGuard',
     description:
-      'Audit InfraGuard M1-A test evidence: 26.8M+ fuzz executions, 0 govulncheck vulnerabilities, zero net/exec binary imports, per-package statement coverage, and the M0–M10 roadmap.',
+      'InfraGuard gated development roadmap (M0–M10), M1-E-R1 qualification status, and M1-A package coverage, fuzz, and dependency audit evidence.',
   });
 
   const filteredPackages = PACKAGE_STATS.filter((pkg) => {
@@ -45,39 +45,103 @@ export function VerificationPage() {
   return (
     <div>
       <PageHeader
-        breadcrumb="Verification"
-        eyebrow="Evidence-Backed Verification · M1-A"
-        eyebrowTone="amber"
-        title="Tested, Fuzzed & Import-Audited"
-        description={
-          <>
-            Every M1-A package carries unit, race-detector, negative-security, and fuzz verification
-            logged under <code className="text-primary">evidence/m1-a-r1/</code>.
-          </>
-        }
+        breadcrumb="Roadmap"
+        eyebrow="Gated Development & Evidence"
+        eyebrowTone="emerald"
+        title="Roadmap, Gates & Qualification Status"
+        description="Every milestone gate requires requirements, threat-model updates, negative security tests, and independent security review before the next opens."
         aside={
           <div className="flex flex-wrap gap-2">
             <a
-              href="#coverage"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
+              href="#roadmap"
+              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
             >
-              Package Coverage
+              Milestones (M0–M10)
+            </a>
+            <a
+              href="#coverage"
+              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+            >
+              M1-A Evidence
             </a>
             <a
               href="#supply-chain"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
             >
               Import Audit
-            </a>
-            <a
-              href="#roadmap"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-amber-500/40 hover:text-primary"
-            >
-              Roadmap
             </a>
           </div>
         }
       />
+
+      {/* Gated Milestone Roadmap */}
+      <section id="roadmap" className="scroll-mt-20 border-b py-18" style={{ borderColor: 'var(--border-subtle)' }}>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            eyebrow="Milestone Order: M0 → M1 (A, B, E, C, D, Q) → M2–M10"
+            eyebrowTone="cyan"
+            title="Development Roadmap"
+            description="CI/workflow success is distinct from independent qualification acceptance and production readiness."
+            rightSlot={
+              <Link
+                to="/downloads"
+                className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>View Artifact Status</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {MILESTONES.map((m) => (
+              <div
+                key={m.id}
+                className={`flex flex-col justify-between rounded-2xl border p-5 ${
+                  m.status === 'current'
+                    ? 'border-[#60A5FA]/55 bg-[#60A5FA]/[0.08]'
+                    : m.status === 'accepted'
+                      ? 'border-[#43D9B5]/40 bg-[#43D9B5]/[0.06]'
+                      : 'surface-card'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                        m.status === 'current'
+                          ? 'bg-[#60A5FA]/20 text-accent-cyan'
+                          : m.status === 'accepted'
+                            ? 'bg-[#43D9B5]/20 text-accent-emerald'
+                            : 'surface-alt text-muted'
+                      }`}
+                    >
+                      {m.statusLabel}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-base font-semibold text-primary">
+                    {m.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-secondary">{m.summary}</p>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {m.deliverables.map((d) => (
+                    <span
+                      key={d}
+                      className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-secondary"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* KPI Hairline Strip */}
       <section className="border-b py-12" style={{ borderColor: 'var(--border-subtle)' }}>
@@ -88,8 +152,8 @@ export function VerificationPage() {
           >
             <div className="p-6" style={{ backgroundColor: 'var(--bg-surface)' }}>
               <div className="flex items-center justify-between text-xs text-secondary">
-                <span>Fuzz Executions</span>
-                <Bug className="h-4 w-4 text-accent-amber" />
+                <span>Fuzz Executions (M1-A)</span>
+                <Bug className="h-4 w-4 text-accent-emerald" />
               </div>
               <div className="tabular-nums mt-3 font-display text-3xl font-bold text-primary">
                 26.8M+
@@ -118,7 +182,7 @@ export function VerificationPage() {
             <div className="p-6" style={{ backgroundColor: 'var(--bg-surface)' }}>
               <div className="flex items-center justify-between text-xs text-secondary">
                 <span>Static Binary Audit</span>
-                <Lock className="h-4 w-4 text-accent-amber" />
+                <Lock className="h-4 w-4 text-accent-cyan" />
               </div>
               <div className="tabular-nums mt-3 font-display text-3xl font-bold text-primary">
                 0 Sockets
@@ -139,15 +203,15 @@ export function VerificationPage() {
                 100% Pass
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-secondary">
-                <code className="text-primary">go test -race -count=1 ./...</code> clean across all 8
-                Go packages.
+                <code className="text-primary">go test -race -count=1 ./...</code> clean across
+                accepted packages.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Statement Coverage by Package */}
+      {/* Package Coverage */}
       <section
         id="coverage"
         className="scroll-mt-20 border-b py-18"
@@ -155,10 +219,10 @@ export function VerificationPage() {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
-            eyebrow="evidence/m1-a-r1/final"
-            eyebrowTone="amber"
+            eyebrow="M1-A Baseline Package Audit"
+            eyebrowTone="emerald"
             title="Statement Coverage by Package"
-            description="Every implemented M1-A package operates with zero network access and strict control traceability."
+            description="Every M1-A package operates with zero network access and strict control traceability."
             rightSlot={
               <div
                 role="tablist"
@@ -178,7 +242,7 @@ export function VerificationPage() {
                     onClick={() => setPkgFilter(tab.id)}
                     className={`rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
                       pkgFilter === tab.id
-                        ? 'bg-amber-500 font-semibold text-zinc-950'
+                        ? 'bg-[#43D9B5] font-semibold text-[#06131C]'
                         : 'text-secondary hover:text-primary'
                     }`}
                   >
@@ -202,7 +266,7 @@ export function VerificationPage() {
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <FileCode2 className="h-4 w-4 text-accent-amber" />
+                      <FileCode2 className="h-4 w-4 text-accent-emerald" />
                       <span className="font-mono text-xs font-semibold text-primary">
                         {pkg.path}
                       </span>
@@ -217,13 +281,13 @@ export function VerificationPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-500/20">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-500/20">
                     <motion.div
                       initial={{ width: 0 }}
                       whileInView={{ width: `${pkg.coverage}%` }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.65, delay: 0.05 + idx * 0.03, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400"
+                      className="h-full rounded-full bg-gradient-to-r from-[#43D9B5] to-[#60A5FA]"
                     />
                   </div>
 
@@ -248,18 +312,14 @@ export function VerificationPage() {
         </div>
       </section>
 
-      {/* Supply Chain & Binary Import Ledger */}
-      <section
-        id="supply-chain"
-        className="scroll-mt-20 border-b py-18"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
+      {/* Supply Chain & Import Ledger */}
+      <section id="supply-chain" className="scroll-mt-20 py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Supply Chain & Import Isolation"
             eyebrowTone="cyan"
             title="Minimal Dependencies, Zero Ambient Network Capability"
-            description="An automated binary audit verifies that banned stdlib packages are never linked into the compiled M1-A executable."
+            description="An automated binary audit verifies that banned stdlib packages are never linked into the compiled binary."
           />
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
@@ -304,75 +364,6 @@ export function VerificationPage() {
                 inspection in the shipped <code className="text-primary">linux/amd64</code> binary.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Gated Milestone Roadmap */}
-      <section id="roadmap" className="scroll-mt-20 py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Gated Delivery"
-            eyebrowTone="amber"
-            title="Milestone Roadmap (M0 → M10)"
-            description="Each gate requires threat-model updates, negative security tests, and independent review before the next gate opens."
-            rightSlot={
-              <Link
-                to="/setup"
-                className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Download M1-A Binary</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            }
-          />
-
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {MILESTONES.map((m) => (
-              <div
-                key={m.id}
-                className={`flex flex-col justify-between rounded-2xl border p-5 ${
-                  m.status === 'current'
-                    ? 'border-amber-500/55 bg-amber-500/[0.08]'
-                    : m.status === 'complete'
-                      ? 'border-emerald-500/35 bg-emerald-500/[0.05]'
-                      : 'surface-card'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                        m.status === 'current'
-                          ? 'bg-amber-500/20 text-accent-amber'
-                          : m.status === 'complete'
-                            ? 'bg-emerald-500/20 text-accent-emerald'
-                            : 'surface-alt text-muted'
-                      }`}
-                    >
-                      {m.status === 'current' ? 'Built · Review' : m.status}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-display text-base font-semibold text-primary">
-                    {m.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-secondary">{m.summary}</p>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {m.deliverables.map((d) => (
-                    <span
-                      key={d}
-                      className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-secondary"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

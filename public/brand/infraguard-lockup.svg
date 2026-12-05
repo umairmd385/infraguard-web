@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 128" fill="none">
   <defs>
     <linearGradient id="ig-l-stroke" x1="22" y1="10" x2="106" y2="118" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FCD34D"/>
-      <stop offset="55%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#D97706"/>
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#43D9B5"/>
+      <stop offset="100%" stop-color="#2EC4A0"/>
     </linearGradient>
     <linearGradient id="ig-l-fill" x1="64" y1="10" x2="64" y2="118" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#18181B"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#111C2D"/>
+      <stop offset="100%" stop-color="#080E18"/>
     </linearGradient>
     <radialGradient id="ig-l-glow" cx="50%" cy="48%" r="48%">
-      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#43D9B5" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#080E18" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="ig-l-accent" x1="40" y1="37" x2="88" y2="87" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#43D9B5"/>
     </linearGradient>
   </defs>
 
-  <rect width="460" height="128" rx="20" fill="#09090B"/>
+  <rect width="460" height="128" rx="20" fill="#080E18"/>
 
   <g transform="translate(16, 8) scale(0.875)">
     <path
@@ -35,14 +35,14 @@
     />
     <path
       d="M64 18L97 31.5V58C97 81.5 82.5 99.5 64 108.5C45.5 99.5 31 81.5 31 58V31.5L64 18Z"
-      stroke="#F59E0B"
+      stroke="#43D9B5"
       stroke-opacity="0.22"
       stroke-width="1.25"
       stroke-linejoin="round"
     />
-    <path d="M64 37L85.65 49.5L64 62L42.35 49.5Z" fill="#FBBF24" fill-opacity="0.16"/>
-    <path d="M42.35 49.5L64 62V87L42.35 74.5Z" fill="#F59E0B" fill-opacity="0.08"/>
-    <path d="M64 62L85.65 49.5V74.5L64 87Z" fill="#D97706" fill-opacity="0.05"/>
+    <path d="M64 37L85.65 49.5L64 62L42.35 49.5Z" fill="#43D9B5" fill-opacity="0.16"/>
+    <path d="M42.35 49.5L64 62V87L42.35 74.5Z" fill="#60A5FA" fill-opacity="0.09"/>
+    <path d="M64 62L85.65 49.5V74.5L64 87Z" fill="#2EC4A0" fill-opacity="0.05"/>
     <path
       d="M64 37L85.65 49.5V74.5L64 87L42.35 74.5V49.5Z"
       stroke="url(#ig-l-accent)"
@@ -56,17 +56,17 @@
       stroke-linecap="round"
       stroke-linejoin="round"
     />
-    <circle cx="64" cy="37" r="2.6" fill="#FEF3C7"/>
-    <circle cx="42.35" cy="74.5" r="2.6" fill="#FEF3C7"/>
-    <circle cx="85.65" cy="74.5" r="2.6" fill="#FEF3C7"/>
-    <circle cx="64" cy="62" r="5" fill="#111216" stroke="#FDE68A" stroke-width="1.6"/>
-    <circle cx="64" cy="62" r="2.3" fill="#FFFBEB"/>
+    <circle cx="64" cy="37" r="2.6" fill="#E5EDF8"/>
+    <circle cx="42.35" cy="74.5" r="2.6" fill="#E5EDF8"/>
+    <circle cx="85.65" cy="74.5" r="2.6" fill="#E5EDF8"/>
+    <circle cx="64" cy="62" r="5" fill="#0B1322" stroke="#43D9B5" stroke-width="1.6"/>
+    <circle cx="64" cy="62" r="2.3" fill="#F0FDFA"/>
   </g>
 
-  <text x="142" y="68" fill="#FAFAFA" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.03em">
-    Infra<tspan fill="#FBBF24">Guard</tspan>
+  <text x="142" y="68" fill="#E5EDF8" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.03em">
+    Infra<tspan fill="#43D9B5">Guard</tspan>
   </text>
-  <text x="144" y="95" fill="#A1A1AA" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500" letter-spacing="0.14em">
-    FAIL-CLOSED SECURITY AUDITOR
+  <text x="144" y="95" fill="#9FB0C7" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500" letter-spacing="0.14em">
+    SECURITY-FIRST ASSESSMENT FRAMEWORK
   </text>
 </svg>

@@ -41,8 +41,8 @@ export function CopyButton({
 
   const baseClass =
     variant === 'code'
-      ? 'border-zinc-700/80 bg-zinc-900/90 text-zinc-300 hover:border-amber-500/50 hover:text-amber-300'
-      : 'surface-alt text-secondary hover:border-amber-500/45 hover:text-primary';
+      ? 'border-[#26364B] bg-[#111C2D] text-[#9FB0C7] hover:border-[#43D9B5]/60 hover:text-[#43D9B5]'
+      : 'surface-alt text-secondary hover:border-teal-400/50 hover:text-primary';
 
   return (
     <button
@@ -53,8 +53,8 @@ export function CopyButton({
     >
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="text-emerald-400">Copied</span>
+          <Check className="h-3.5 w-3.5 text-[#43D9B5]" />
+          <span className="text-[#43D9B5]">Copied</span>
         </>
       ) : (
         <>

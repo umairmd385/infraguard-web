@@ -17,7 +17,7 @@ const TONE_MAP = {
 /** Editorial section header with crisp monospace eyebrow and balanced typography. */
 export function SectionHeader({
   eyebrow,
-  eyebrowTone = 'amber',
+  eyebrowTone = 'emerald',
   title,
   description,
   rightSlot,

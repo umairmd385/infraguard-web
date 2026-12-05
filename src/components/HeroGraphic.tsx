@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, CheckCircle2, Lock, Cpu, FileCheck2, ShieldAlert } from 'lucide-react';
 import { CopyButton } from './ui/CopyButton';
 
-type Mode = 'doctor' | 'validate' | 'refuse' | 'version';
+type Mode = 'doctor' | 'validate' | 'plan' | 'refuse';
 type MeshNode = 'b1' | 'b7' | 'core' | 's11' | 's09';
 
 const TERMINAL_MODES: Record<
@@ -30,7 +30,7 @@ const TERMINAL_MODES: Record<
       { text: 'external dependencies: none declared, none executed', tone: 'muted' },
       { text: 'scope: probes ran in a temporary directory only', tone: 'muted' },
       {
-        text: 'not qualified: external scanner sandbox (M3-S)',
+        text: 'not qualified by doctor: external scanner sandbox (M3-S)',
         tone: 'warn',
       },
     ],
@@ -46,14 +46,28 @@ const TERMINAL_MODES: Record<
         tone: 'ok',
       },
       {
-        text: 'Checked: syntax, schema, limits and the form of names and addresses.',
+        text: 'authorization: no grant required; permission rests on your declared scope',
         tone: 'accent',
       },
       {
-        text: 'Not checked: grants, system resolver, DNS, reachability, destination policy.',
+        text: 'Not verified: domain control, destination addresses, resolver, reachability.',
         tone: 'muted',
       },
       { text: 'No assessment was performed; this build cannot perform one.', tone: 'warn' },
+    ],
+  },
+  plan: {
+    cmd: './bin/infraguard plan --config "$HOME/infraguard-config/example.yaml"',
+    exitCode: 0,
+    badge: 'OFFLINE PLAN',
+    activeNodes: ['b1', 'core', 's11'],
+    lines: [
+      { text: 'PLAN ONLY: nothing was contacted and no name was resolved', tone: 'accent' },
+      { text: 'project example-audit environment production', tone: 'muted' },
+      { text: 'run activity=baseline network=public modules=dns,email,tls,http', tone: 'ok' },
+      { text: 'target domain example.com', tone: 'ok' },
+      { text: 'limit concurrency=2 max_targets=100 tcp_per_second=2 http_per_second=2', tone: 'muted' },
+      { text: 'policy fail_on=high min_confidence=medium min_conclusive_ratio=0.8', tone: 'muted' },
     ],
   },
   refuse: {
@@ -77,45 +91,27 @@ const TERMINAL_MODES: Record<
       },
     ],
   },
-  version: {
-    cmd: './bin/infraguard version',
-    exitCode: 0,
-    badge: 'BUILD INFO',
-    activeNodes: ['core', 's09'],
-    lines: [
-      {
-        text: 'infraguard dev revision=8c355c4a017f9eaed5a88dd887df4efee11725f6 go1.27.4 linux/amd64',
-        tone: 'accent',
-      },
-      { text: 'binary imports: no net, no crypto/tls, no os/exec', tone: 'ok' },
-      {
-        text: 'sha256: c66b3701d208560bfa29b304764872fae7b860253997c6a8a735d00739c4620b',
-        tone: 'muted',
-      },
-    ],
-  },
 };
 
 export function HeroGraphic() {
   const [mode, setMode] = useState<Mode>('doctor');
   const active = TERMINAL_MODES[mode];
   const isActive = (node: MeshNode) => active.activeNodes.includes(node);
-  const coreColor = active.isRefusal ? '#FB7185' : '#F59E0B';
+  const coreColor = active.isRefusal ? '#FB7185' : '#43D9B5';
 
   return (
     <div className="relative mx-auto w-full max-w-xl">
-      {/* Subtle warm carbon aura */}
       <div
         className={`pointer-events-none absolute -inset-6 rounded-3xl blur-3xl transition-colors duration-300 ${
           active.isRefusal
-            ? 'bg-gradient-to-tr from-rose-500/18 via-amber-500/10 to-transparent'
-            : 'bg-gradient-to-tr from-amber-500/16 via-blue-500/8 to-transparent'
+            ? 'bg-gradient-to-tr from-rose-500/18 via-blue-500/10 to-transparent'
+            : 'bg-gradient-to-tr from-[#43D9B5]/14 via-[#60A5FA]/10 to-transparent'
         }`}
       />
 
-      <div className="code-surface relative overflow-hidden rounded-2xl shadow-[0_25px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+      <div className="code-surface relative overflow-hidden rounded-2xl shadow-[0_24px_70px_rgba(2,6,14,0.65)]">
         {/* Reactive SVG Capability Mesh Header */}
-        <div className="relative h-48 overflow-hidden border-b border-zinc-800/90 bg-[#0A0B0E] px-5 py-3">
+        <div className="relative h-48 overflow-hidden border-b border-[#26364B] bg-[#060B13] px-5 py-3">
           <svg
             viewBox="0 0 560 200"
             className="h-full w-full"
@@ -123,19 +119,19 @@ export function HeroGraphic() {
           >
             <defs>
               <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={coreColor} stopOpacity="0.24" />
+                <stop offset="0%" stopColor={coreColor} stopOpacity="0.22" />
                 <stop offset="65%" stopColor="#60A5FA" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#0A0B0E" stopOpacity="0" />
+                <stop offset="100%" stopColor="#060B13" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.2" />
-                <stop offset="50%" stopColor="#FBBF24" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#34D399" stopOpacity="0.25" />
+                <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.25" />
+                <stop offset="50%" stopColor="#43D9B5" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.25" />
               </linearGradient>
               <linearGradient id="refuseBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#F43F5E" stopOpacity="0.25" />
                 <stop offset="50%" stopColor="#FB7185" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.25" />
               </linearGradient>
             </defs>
 
@@ -150,7 +146,7 @@ export function HeroGraphic() {
               strokeWidth="1"
               strokeDasharray="6 6"
               animate={{ rotate: 360 }}
-              transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
+              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
               style={{ transformOrigin: '280px 100px' }}
             />
             <motion.circle
@@ -163,11 +159,10 @@ export function HeroGraphic() {
               strokeWidth="1.2"
               strokeDasharray="3 5"
               animate={{ rotate: -360 }}
-              transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+              transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
               style={{ transformOrigin: '280px 100px' }}
             />
 
-            {/* Connecting security boundary paths */}
             <path
               d="M 128 56 L 226 100"
               stroke="url(#beamGrad)"
@@ -197,13 +192,12 @@ export function HeroGraphic() {
               fill="none"
             />
 
-            {/* Animated verification packets along active edges */}
             {isActive('b1') && (
               <motion.circle
                 r="3.2"
-                fill="#FBBF24"
+                fill="#43D9B5"
                 animate={{ cx: [128, 226], cy: [56, 100], opacity: [0, 1, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                transition={{ duration: 1.9, repeat: Infinity, ease: 'easeInOut' }}
               />
             )}
             {isActive('b7') && (
@@ -215,41 +209,40 @@ export function HeroGraphic() {
                   cy: active.isRefusal ? [144, 105] : [144, 100],
                   opacity: [0, 1, 0],
                 }}
-                transition={{ duration: 1.6, repeat: Infinity, delay: 0.2, ease: 'easeInOut' }}
+                transition={{ duration: 1.7, repeat: Infinity, delay: 0.2, ease: 'easeInOut' }}
               />
             )}
             {isActive('s11') && (
               <motion.circle
                 r="3.2"
-                fill="#34D399"
+                fill="#43D9B5"
                 animate={{ cx: [334, 432], cy: [100, 56], opacity: [0, 1, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, delay: 0.6, ease: 'easeInOut' }}
+                transition={{ duration: 1.9, repeat: Infinity, delay: 0.6, ease: 'easeInOut' }}
               />
             )}
             {isActive('s09') && (
               <motion.circle
                 r="3.2"
-                fill="#FBBF24"
+                fill="#60A5FA"
                 animate={{ cx: [334, 432], cy: [100, 144], opacity: [0, 1, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, delay: 0.8, ease: 'easeInOut' }}
+                transition={{ duration: 1.9, repeat: Infinity, delay: 0.8, ease: 'easeInOut' }}
               />
             )}
 
-            {/* Left Input Nodes */}
             <g transform="translate(22, 36)" opacity={isActive('b1') ? 1 : 0.42}>
               <rect
                 width="106"
                 height="40"
                 rx="8"
-                fill="#14161B"
-                stroke={isActive('b1') ? '#FBBF24' : '#27272A'}
+                fill="#111C2D"
+                stroke={isActive('b1') ? '#43D9B5' : '#26364B'}
                 strokeWidth={isActive('b1') ? 1.5 : 1}
               />
-              <text x="53" y="17" textAnchor="middle" fill="#A1A1AA" fontSize="9" fontFamily="JetBrains Mono">
+              <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
                 B1 · CONFIG
               </text>
-              <text x="53" y="30" textAnchor="middle" fill="#FBBF24" fontSize="10" fontFamily="JetBrains Mono">
-                openat2 walk
+              <text x="53" y="30" textAnchor="middle" fill="#43D9B5" fontSize="10" fontFamily="JetBrains Mono">
+                openat2 + plan
               </text>
             </g>
 
@@ -258,11 +251,11 @@ export function HeroGraphic() {
                 width="106"
                 height="40"
                 rx="8"
-                fill="#14161B"
-                stroke={active.isRefusal ? '#FB7185' : isActive('b7') ? '#60A5FA' : '#27272A'}
+                fill="#111C2D"
+                stroke={active.isRefusal ? '#FB7185' : isActive('b7') ? '#60A5FA' : '#26364B'}
                 strokeWidth={isActive('b7') ? 1.5 : 1}
               />
-              <text x="53" y="17" textAnchor="middle" fill="#A1A1AA" fontSize="9" fontFamily="JetBrains Mono">
+              <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
                 B7 · HOST ENV
               </text>
               <text
@@ -277,20 +270,19 @@ export function HeroGraphic() {
               </text>
             </g>
 
-            {/* Center Shield Core */}
             <g transform="translate(226, 51)">
               <rect
                 width="108"
                 height="98"
                 rx="16"
-                fill="#13151B"
+                fill="#0D1626"
                 stroke={coreColor}
-                strokeOpacity="0.7"
+                strokeOpacity="0.65"
                 strokeWidth="1.5"
               />
               <path
                 d="M54 16L78 25.5V43C78 58 68 70 54 75C40 70 30 58 30 43V25.5L54 16Z"
-                fill="#18181B"
+                fill="#111C2D"
                 stroke={coreColor}
                 strokeWidth="2"
                 strokeLinejoin="round"
@@ -299,36 +291,35 @@ export function HeroGraphic() {
                 d="M54 31L66.1 38V52L54 59L41.9 52V38Z"
                 fill={coreColor}
                 fillOpacity="0.14"
-                stroke={active.isRefusal ? '#FDA4AF' : '#FDE68A'}
+                stroke={active.isRefusal ? '#FDA4AF' : '#93C5FD'}
                 strokeWidth="1.5"
                 strokeLinejoin="round"
               />
               <path
                 d="M54 45L41.9 38M54 45L66.1 38M54 45V59"
-                stroke={active.isRefusal ? '#FDA4AF' : '#FDE68A'}
+                stroke={active.isRefusal ? '#FDA4AF' : '#93C5FD'}
                 strokeWidth="1.4"
                 strokeLinecap="round"
               />
-              <circle cx="54" cy="45" r="2.2" fill="#FFFBEB" />
-              <text x="54" y="90" textAnchor="middle" fill="#FAFAFA" fontSize="9.5" fontFamily="JetBrains Mono">
+              <circle cx="54" cy="45" r="2.2" fill="#E5EDF8" />
+              <text x="54" y="90" textAnchor="middle" fill="#E5EDF8" fontSize="9.5" fontFamily="JetBrains Mono">
                 {active.isRefusal ? 'ABORTED' : 'FAIL-CLOSED'}
               </text>
             </g>
 
-            {/* Right Output Nodes */}
             <g transform="translate(432, 36)" opacity={isActive('s11') ? 1 : 0.42}>
               <rect
                 width="106"
                 height="40"
                 rx="8"
-                fill="#14161B"
-                stroke={isActive('s11') ? '#34D399' : '#27272A'}
+                fill="#111C2D"
+                stroke={isActive('s11') ? '#43D9B5' : '#26364B'}
                 strokeWidth={isActive('s11') ? 1.5 : 1}
               />
-              <text x="53" y="17" textAnchor="middle" fill="#A1A1AA" fontSize="9" fontFamily="JetBrains Mono">
+              <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
                 S11 · SINK
               </text>
-              <text x="53" y="30" textAnchor="middle" fill="#34D399" fontSize="10" fontFamily="JetBrains Mono">
+              <text x="53" y="30" textAnchor="middle" fill="#43D9B5" fontSize="10" fontFamily="JetBrains Mono">
                 redact + cap
               </text>
             </g>
@@ -338,30 +329,29 @@ export function HeroGraphic() {
                 width="106"
                 height="40"
                 rx="8"
-                fill="#14161B"
-                stroke={isActive('s09') ? '#FBBF24' : '#27272A'}
+                fill="#111C2D"
+                stroke={isActive('s09') ? '#60A5FA' : '#26364B'}
                 strokeWidth={isActive('s09') ? 1.5 : 1}
               />
-              <text x="53" y="17" textAnchor="middle" fill="#A1A1AA" fontSize="9" fontFamily="JetBrains Mono">
+              <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
                 S09 · BINARY
               </text>
-              <text x="53" y="30" textAnchor="middle" fill="#FBBF24" fontSize="10" fontFamily="JetBrains Mono">
+              <text x="53" y="30" textAnchor="middle" fill="#60A5FA" fontSize="10" fontFamily="JetBrains Mono">
                 0 net / 0 exec
               </text>
             </g>
           </svg>
 
-          {/* Floating live badge */}
           <div
             className={`absolute left-3.5 top-3 flex items-center gap-2 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
               active.isRefusal
                 ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-                : 'border-amber-500/35 bg-amber-500/12 text-amber-300'
+                : 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-[#43D9B5]'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                active.isRefusal ? 'bg-rose-400' : 'bg-amber-400'
+                active.isRefusal ? 'bg-rose-400' : 'bg-[#43D9B5]'
               }`}
             />
             <span>{active.badge}</span>
@@ -369,14 +359,14 @@ export function HeroGraphic() {
           <div
             className={`tabular-nums absolute right-3.5 top-3 flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
               active.exitCode === 0
-                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                ? 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-[#43D9B5]'
                 : 'border-rose-500/40 bg-rose-500/15 text-rose-300'
             }`}
           >
             {active.isRefusal ? (
               <ShieldAlert className="h-3 w-3 text-rose-400" />
             ) : (
-              <Lock className="h-3 w-3 text-emerald-400" />
+              <Lock className="h-3 w-3 text-[#43D9B5]" />
             )}
             <span>EXIT {active.exitCode}</span>
           </div>
@@ -385,16 +375,16 @@ export function HeroGraphic() {
         {/* Mode Switcher Bar */}
         <div className="code-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
-            <Terminal className="h-3.5 w-3.5 text-amber-400" />
-            <span className="font-mono text-xs text-zinc-400">Live CLI Preview</span>
+            <Terminal className="h-3.5 w-3.5 text-[#43D9B5]" />
+            <span className="font-mono text-xs text-[#9FB0C7]">Implemented CLI</span>
           </div>
           <div className="flex items-center gap-2">
             <div
               role="tablist"
               aria-label="CLI command preview"
-              className="flex items-center gap-1 rounded-lg bg-zinc-900/90 p-1"
+              className="flex items-center gap-1 rounded-lg bg-[#080E18] p-1"
             >
-              {(['doctor', 'validate', 'refuse', 'version'] as Mode[]).map((m) => {
+              {(['doctor', 'validate', 'plan', 'refuse'] as Mode[]).map((m) => {
                 const isSelected = mode === m;
                 const isRefuseTab = m === 'refuse';
                 return (
@@ -408,8 +398,8 @@ export function HeroGraphic() {
                       isSelected
                         ? isRefuseTab
                           ? 'border-rose-500/50 bg-rose-500/20 font-semibold text-rose-300'
-                          : 'border-amber-500/45 bg-amber-500/20 font-semibold text-amber-300'
-                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                          : 'border-[#43D9B5]/45 bg-[#43D9B5]/15 font-semibold text-[#43D9B5]'
+                        : 'border-transparent text-[#9FB0C7] hover:text-[#E5EDF8]'
                     }`}
                   >
                     {m}
@@ -422,9 +412,9 @@ export function HeroGraphic() {
         </div>
 
         {/* Terminal Body */}
-        <div className="min-h-[192px] bg-[#0A0B0E] p-4 font-mono text-xs leading-relaxed">
-          <div className="mb-3 flex items-center gap-2 text-zinc-200">
-            <span className="select-none text-amber-400">$</span>
+        <div className="min-h-[192px] bg-[#060B13] p-4 font-mono text-xs leading-relaxed">
+          <div className="mb-3 flex items-center gap-2 text-[#E5EDF8]">
+            <span className="select-none text-[#43D9B5]">$</span>
             <span className="break-all">{active.cmd}</span>
           </div>
           <AnimatePresence mode="wait">
@@ -439,14 +429,14 @@ export function HeroGraphic() {
               {active.lines.map((line, idx) => {
                 const color =
                   line.tone === 'ok'
-                    ? 'text-emerald-300'
+                    ? 'text-[#43D9B5]'
                     : line.tone === 'accent'
-                      ? 'text-blue-300'
+                      ? 'text-[#60A5FA]'
                       : line.tone === 'warn'
                         ? 'text-amber-300'
                         : line.tone === 'err'
                           ? 'text-rose-300'
-                          : 'text-zinc-400';
+                          : 'text-[#9FB0C7]';
                 return (
                   <motion.div
                     key={line.text}
@@ -464,30 +454,30 @@ export function HeroGraphic() {
         </div>
 
         {/* Mini Spec Strip */}
-        <div className="grid grid-cols-3 divide-x divide-zinc-800/90 border-t border-zinc-800/90 bg-[#101218] text-center">
+        <div className="grid grid-cols-3 divide-x divide-[#26364B] border-t border-[#26364B] bg-[#0B1322] text-center">
           <div className="px-3 py-2.5">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-400">
-              <Cpu className="h-3 w-3 text-amber-400" />
+            <div className="flex items-center justify-center gap-1 text-[11px] text-[#9FB0C7]">
+              <Cpu className="h-3 w-3 text-[#43D9B5]" />
               <span>Syscall Lock</span>
             </div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-zinc-100">openat2</div>
+            <div className="mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">openat2</div>
           </div>
           <div className="px-3 py-2.5">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-400">
-              <FileCheck2 className="h-3 w-3 text-blue-400" />
+            <div className="flex items-center justify-center gap-1 text-[11px] text-[#9FB0C7]">
+              <FileCheck2 className="h-3 w-3 text-[#60A5FA]" />
               <span>Fuzz Tested</span>
             </div>
-            <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-zinc-100">
+            <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">
               26.8M+ runs
             </div>
           </div>
           <div className="px-3 py-2.5">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-400">
-              <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-              <span>Vuln Check</span>
+            <div className="flex items-center justify-center gap-1 text-[11px] text-[#9FB0C7]">
+              <CheckCircle2 className="h-3 w-3 text-[#43D9B5]" />
+              <span>Traffic Today</span>
             </div>
-            <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-zinc-100">
-              0 CVEs
+            <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">
+              Zero Network
             </div>
           </div>
         </div>
