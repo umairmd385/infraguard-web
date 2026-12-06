@@ -2,9 +2,33 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, CheckCircle2, Lock, Cpu, FileCheck2, ShieldAlert } from 'lucide-react';
 import { CopyButton } from './ui/CopyButton';
+import { usePortalMode } from '../context/usePortalMode';
 
-type Mode = 'doctor' | 'validate' | 'plan' | 'refuse';
+type Mode =
+  | 'doctor'
+  | 'validate'
+  | 'plan'
+  | 'version'
+  | 'run'
+  | 'diff'
+  | 'verify'
+  | 'env-refusal';
 type MeshNode = 'b1' | 'b7' | 'core' | 's11' | 's09';
+
+const BASE_CLI_TABS: { id: Mode; label: string }[] = [
+  { id: 'doctor', label: 'doctor' },
+  { id: 'validate', label: 'validate' },
+  { id: 'plan', label: 'plan' },
+  { id: 'version', label: 'version' },
+];
+
+const M10_CLI_TABS: { id: Mode; label: string }[] = [
+  { id: 'doctor', label: 'doctor' },
+  { id: 'plan', label: 'plan' },
+  { id: 'run', label: 'run' },
+  { id: 'diff', label: 'diff' },
+  { id: 'verify', label: 'verify' },
+];
 
 const TERMINAL_MODES: Record<
   Mode,
@@ -70,10 +94,63 @@ const TERMINAL_MODES: Record<
       { text: 'policy fail_on=high min_confidence=medium min_conclusive_ratio=0.8', tone: 'muted' },
     ],
   },
-  refuse: {
+  version: {
+    cmd: './bin/infraguard version',
+    exitCode: 0,
+    badge: 'BUILD INFO',
+    activeNodes: ['core', 's09'],
+    lines: [
+      {
+        text: 'infraguard dev revision=8c355c4a017f9eaed5a88dd887df4efee11725f6 go1.27.4 linux/amd64',
+        tone: 'accent',
+      },
+      { text: 'binary imports: no net, no crypto/tls, no os/exec', tone: 'ok' },
+      {
+        text: 'sha256: c66b3701d208560bfa29b304764872fae7b860253997c6a8a735d00739c4620b',
+        tone: 'muted',
+      },
+    ],
+  },
+  run: {
+    cmd: './bin/infraguard run --config "$HOME/infraguard-config/prod.yaml"',
+    exitCode: 0,
+    badge: 'M10 NETGUARD + SANDBOX',
+    activeNodes: ['b1', 'b7', 'core', 's11', 's09'],
+    lines: [
+      { text: 'authz.Watch active: grant GR-2026-019 verified (SHA-256 matched)', tone: 'ok' },
+      { text: 'netguard: pinned dns=192.0.2.14 · blocked IMDS=8 · budget=2req/s', tone: 'accent' },
+      { text: 'sandbox(M3-S): dnsx + tlsx isolated via seccomp + read-only rootfs', tone: 'ok' },
+      { text: 'modules(M7-M9): aws-iam(ro) k8s-rbac(ro) docker-cis -> conclusive=0.97', tone: 'ok' },
+      { text: 'audit(M1-E): sealed 418 hash-chained events -> root 9f4e...d12a', tone: 'muted' },
+    ],
+  },
+  diff: {
+    cmd: './bin/infraguard diff --from run-1042 --to run-1043',
+    exitCode: 5,
+    badge: 'M6 STATE DIFF',
+    activeNodes: ['b1', 'core', 's11'],
+    lines: [
+      { text: 'delta: +1 Kubernetes violation (ingress-proxy hostNetwork: true)', tone: 'err' },
+      { text: 'delta: -1 TLS weakness (api.example.com upgraded to TLS 1.3 ALPN)', tone: 'ok' },
+      { text: 'preserved incomplete(S20): legacy.example.com DNSSEC probe timed out', tone: 'warn' },
+      { text: 'conclusive ratio: 0.97 >= 0.80 · policy threshold exit=5', tone: 'accent' },
+    ],
+  },
+  verify: {
+    cmd: './bin/infraguard verify --bundle infraguard-v1.0.0.tar.gz.sig --sbom spdx.json',
+    exitCode: 0,
+    badge: 'M10 COSIGN + SBOM',
+    activeNodes: ['b7', 'core', 's09', 's11'],
+    lines: [
+      { text: 'cosign: keyless OIDC workflow signature verified intact', tone: 'ok' },
+      { text: 'sbom: SPDX 2.3 digest matched 3 direct deps + zero banned imports', tone: 'ok' },
+      { text: 'audit ledger anchor: external timestamp proof verified', tone: 'accent' },
+    ],
+  },
+  'env-refusal': {
     cmd: 'SSL_CERT_FILE=/tmp/rogue-ca.pem ./bin/infraguard doctor',
     exitCode: 6,
-    badge: 'B7 REFUSAL',
+    badge: 'B7 REFUSAL EXAMPLE',
     isRefusal: true,
     activeNodes: ['b7', 'core'],
     lines: [
@@ -94,15 +171,21 @@ const TERMINAL_MODES: Record<
 };
 
 export function HeroGraphic() {
-  const [mode, setMode] = useState<Mode>('doctor');
+  const { isM10Preview } = usePortalMode();
+  const [selectedMode, setSelectedMode] = useState<Mode>('doctor');
+  const tabs = isM10Preview ? M10_CLI_TABS : BASE_CLI_TABS;
+  const mode: Mode =
+    !isM10Preview && (selectedMode === 'run' || selectedMode === 'diff' || selectedMode === 'verify')
+      ? 'doctor'
+      : selectedMode;
   const active = TERMINAL_MODES[mode];
   const isActive = (node: MeshNode) => active.activeNodes.includes(node);
-  const coreColor = active.isRefusal ? '#FB7185' : '#43D9B5';
+  const coreColor = active.isRefusal ? '#FB7185' : isM10Preview ? '#79B8FF' : '#43D9B5';
 
   return (
     <div className="relative mx-auto w-full max-w-xl">
       <div
-        className={`pointer-events-none absolute -inset-6 rounded-3xl blur-3xl transition-colors duration-300 ${
+        className={`pointer-events-none absolute inset-0 rounded-3xl blur-3xl transition-colors duration-300 ${
           active.isRefusal
             ? 'bg-gradient-to-tr from-rose-500/18 via-blue-500/10 to-transparent'
             : 'bg-gradient-to-tr from-[#43D9B5]/14 via-[#60A5FA]/10 to-transparent'
@@ -136,6 +219,16 @@ export function HeroGraphic() {
             </defs>
 
             <circle cx="280" cy="100" r="140" fill="url(#coreGlow)" />
+            <motion.circle
+              cx="280"
+              cy="100"
+              r="72"
+              fill="none"
+              stroke={coreColor}
+              strokeWidth="1"
+              animate={{ r: [68, 92], opacity: [0.35, 0] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
+            />
             <motion.circle
               cx="280"
               cy="100"
@@ -239,10 +332,10 @@ export function HeroGraphic() {
                 strokeWidth={isActive('b1') ? 1.5 : 1}
               />
               <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
-                B1 · CONFIG
+                {isM10Preview ? 'M1-B · AUTHZ' : 'B1 · CONFIG'}
               </text>
               <text x="53" y="30" textAnchor="middle" fill="#43D9B5" fontSize="10" fontFamily="JetBrains Mono">
-                openat2 + plan
+                {isM10Preview ? 'lease + watch' : 'openat2 + plan'}
               </text>
             </g>
 
@@ -256,7 +349,7 @@ export function HeroGraphic() {
                 strokeWidth={isActive('b7') ? 1.5 : 1}
               />
               <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
-                B7 · HOST ENV
+                {isM10Preview ? 'M1-C · NETGUARD' : 'B7 · HOST ENV'}
               </text>
               <text
                 x="53"
@@ -266,7 +359,7 @@ export function HeroGraphic() {
                 fontSize="10"
                 fontFamily="JetBrains Mono"
               >
-                {active.isRefusal ? 'SSL_CERT_FILE!' : 'kernel 5.6+'}
+                {active.isRefusal ? 'SSL_CERT_FILE!' : isM10Preview ? 'DNS pin + cap' : 'kernel 5.6+'}
               </text>
             </g>
 
@@ -317,10 +410,10 @@ export function HeroGraphic() {
                 strokeWidth={isActive('s11') ? 1.5 : 1}
               />
               <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
-                S11 · SINK
+                {isM10Preview ? 'M1-E · LEDGER' : 'S11 · SINK'}
               </text>
               <text x="53" y="30" textAnchor="middle" fill="#43D9B5" fontSize="10" fontFamily="JetBrains Mono">
-                redact + cap
+                {isM10Preview ? 'hash-chain + diff' : 'redact + cap'}
               </text>
             </g>
 
@@ -334,10 +427,10 @@ export function HeroGraphic() {
                 strokeWidth={isActive('s09') ? 1.5 : 1}
               />
               <text x="53" y="17" textAnchor="middle" fill="#9FB0C7" fontSize="9" fontFamily="JetBrains Mono">
-                S09 · BINARY
+                {isM10Preview ? 'M3-S · SANDBOX' : 'S09 · BINARY'}
               </text>
               <text x="53" y="30" textAnchor="middle" fill="#60A5FA" fontSize="10" fontFamily="JetBrains Mono">
-                0 net / 0 exec
+                {isM10Preview ? 'seccomp + cosign' : '0 net / 0 exec'}
               </text>
             </g>
           </svg>
@@ -376,37 +469,56 @@ export function HeroGraphic() {
         <div className="code-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <Terminal className="h-3.5 w-3.5 text-[#43D9B5]" />
-            <span className="font-mono text-xs text-[#9FB0C7]">Implemented CLI</span>
+            <span className="font-mono text-xs text-[#9FB0C7]">
+              {isM10Preview ? 'M10 CLI (Preview)' : 'Implemented CLI'}
+            </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <div
               role="tablist"
               aria-label="CLI command preview"
               className="flex items-center gap-1 rounded-lg bg-[#080E18] p-1"
             >
-              {(['doctor', 'validate', 'plan', 'refuse'] as Mode[]).map((m) => {
-                const isSelected = mode === m;
-                const isRefuseTab = m === 'refuse';
+              {tabs.map((tab) => {
+                const isSelected = mode === tab.id;
                 return (
                   <button
-                    key={m}
+                    key={tab.id}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    onClick={() => setMode(m)}
-                    className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-all ${
+                    onClick={() => setSelectedMode(tab.id)}
+                    className={`relative z-10 rounded-md px-2 py-1 font-mono text-[11px] transition-colors ${
                       isSelected
-                        ? isRefuseTab
-                          ? 'border-rose-500/50 bg-rose-500/20 font-semibold text-rose-300'
-                          : 'border-[#43D9B5]/45 bg-[#43D9B5]/15 font-semibold text-[#43D9B5]'
-                        : 'border-transparent text-[#9FB0C7] hover:text-[#E5EDF8]'
+                        ? 'font-semibold text-[#43D9B5]'
+                        : 'text-[#9FB0C7] hover:text-[#E5EDF8]'
                     }`}
                   >
-                    {m}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="hero-cli-tab-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        className="absolute inset-0 -z-10 rounded-md border border-[#43D9B5]/45 bg-[#43D9B5]/15"
+                      />
+                    )}
+                    {tab.label}
                   </button>
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={() => setSelectedMode('env-refusal')}
+              aria-pressed={mode === 'env-refusal'}
+              className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition-all ${
+                mode === 'env-refusal'
+                  ? 'border-rose-500/50 bg-rose-500/20 font-semibold text-rose-300'
+                  : 'border-[#26364B] bg-[#080E18] text-rose-300/80 hover:border-rose-500/40 hover:text-rose-300'
+              }`}
+              title="Failure scenario demonstration (not a CLI subcommand)"
+            >
+              Refusal example
+            </button>
             <CopyButton text={active.cmd} label="Copy" />
           </div>
         </div>
@@ -458,26 +570,28 @@ export function HeroGraphic() {
           <div className="px-3 py-2.5">
             <div className="flex items-center justify-center gap-1 text-[11px] text-[#9FB0C7]">
               <Cpu className="h-3 w-3 text-[#43D9B5]" />
-              <span>Syscall Lock</span>
+              <span>{isM10Preview ? 'Containment' : 'Syscall Lock'}</span>
             </div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">openat2</div>
+            <div className="mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">
+              {isM10Preview ? 'seccomp + openat2' : 'openat2'}
+            </div>
           </div>
           <div className="px-3 py-2.5">
             <div className="flex items-center justify-center gap-1 text-[11px] text-[#9FB0C7]">
-              <FileCheck2 className="h-3 w-3 text-[#60A5FA]" />
-              <span>Fuzz Tested</span>
+              <FileCheck2 className="h-3 w-3 text-[#79B8FF]" />
+              <span>{isM10Preview ? 'Provenance' : 'Fuzz Tested'}</span>
             </div>
             <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">
-              26.8M+ runs
+              {isM10Preview ? 'Signed + SBOM' : '26.8M+ runs'}
             </div>
           </div>
           <div className="px-3 py-2.5">
             <div className="flex items-center justify-center gap-1 text-[11px] text-[#9FB0C7]">
               <CheckCircle2 className="h-3 w-3 text-[#43D9B5]" />
-              <span>Traffic Today</span>
+              <span>{isM10Preview ? 'NetGuard Policy' : 'Traffic Today'}</span>
             </div>
             <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-[#E5EDF8]">
-              Zero Network
+              {isM10Preview ? 'Pinned + Rated' : 'Zero Network'}
             </div>
           </div>
         </div>

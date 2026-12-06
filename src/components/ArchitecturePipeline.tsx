@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, ShieldCheck, Clock, CheckCircle2, ChevronRight, Lock, Package } from 'lucide-react';
 import { PIPELINE_NODES } from '../data/infraguard';
 import { SectionHeader } from './ui/SectionHeader';
+import { usePortalMode } from '../context/usePortalMode';
 
 const IMPOSSIBLE_IN_M1A = [
   'No DNS resolution or UDP/TCP sockets (`net` unlinked)',
@@ -11,7 +12,15 @@ const IMPOSSIBLE_IN_M1A = [
   'No symlink traversal or `..` path normalization',
 ];
 
+const VERIFIED_IN_M10 = [
+  'DNS pinning & IMDS denylist strictly enforced inside `netguard`',
+  'All external adapters bounded by qualified Linux `M3-S` / `M4-S` sandboxes',
+  'Audit ledger events hash-chained and verified across every run',
+  'Signed multi-arch releases (`cosign`) paired with SPDX 2.3 SBOMs',
+];
+
 export function ArchitecturePipeline() {
+  const { isM10Preview } = usePortalMode();
   const [selectedId, setSelectedId] = useState<string>(PIPELINE_NODES[0].id);
   const selected = PIPELINE_NODES.find((n) => n.id === selectedId) ?? PIPELINE_NODES[0];
 
@@ -26,11 +35,15 @@ export function ArchitecturePipeline() {
     }
   };
 
+  const effectiveStatus = (status: 'implemented' | 'library' | 'planned') =>
+    isM10Preview ? 'implemented' : status;
+
   const getStatusBadgeStyle = (status: 'implemented' | 'library' | 'planned') => {
-    if (status === 'implemented') {
+    const resolved = effectiveStatus(status);
+    if (resolved === 'implemented') {
       return 'border-[#43D9B5]/40 bg-[#43D9B5]/12 text-accent-emerald';
     }
-    if (status === 'library') {
+    if (resolved === 'library') {
       return 'border-amber-400/40 bg-amber-400/12 text-accent-amber';
     }
     return 'border-[#60A5FA]/40 bg-[#60A5FA]/12 text-accent-cyan';
@@ -54,16 +67,20 @@ export function ArchitecturePipeline() {
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-accent-emerald">
                 <span className="h-2 w-2 rounded-full bg-[#43D9B5]" />
-                Implemented CLI
+                {isM10Preview ? 'All 8 Stages Active (M10 Preview)' : 'Implemented CLI'}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-accent-amber">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                Library (M1-E-R1)
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-accent-cyan">
-                <span className="h-2 w-2 rounded-full bg-[#60A5FA]" />
-                Planned
-              </span>
+              {!isM10Preview && (
+                <>
+                  <span className="inline-flex items-center gap-1.5 font-medium text-accent-amber">
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    Library (M1-E-R1)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-medium text-accent-cyan">
+                    <span className="h-2 w-2 rounded-full bg-[#60A5FA]" />
+                    Planned
+                  </span>
+                </>
+              )}
             </div>
           }
         />
@@ -84,17 +101,18 @@ export function ArchitecturePipeline() {
 
             {PIPELINE_NODES.map((node, index) => {
               const isSelected = node.id === selected.id;
+              const resolvedStatus = effectiveStatus(node.status);
               const selectedStyle =
-                node.status === 'implemented'
+                resolvedStatus === 'implemented'
                   ? 'border-[#43D9B5] bg-[#43D9B5]/10 shadow-[0_0_24px_rgba(67,217,181,0.12)]'
-                  : node.status === 'library'
+                  : resolvedStatus === 'library'
                     ? 'border-amber-400 bg-amber-400/10 shadow-[0_0_24px_rgba(251,191,36,0.1)]'
                     : 'border-[#60A5FA] bg-[#60A5FA]/10 shadow-[0_0_24px_rgba(96,165,250,0.12)]';
 
               const badgeBg = isSelected
-                ? node.status === 'implemented'
+                ? resolvedStatus === 'implemented'
                   ? 'bg-[#43D9B5] text-[#06131C]'
-                  : node.status === 'library'
+                  : resolvedStatus === 'library'
                     ? 'bg-amber-400 text-[#06131C]'
                     : 'bg-[#60A5FA] text-[#06131C]'
                 : 'surface-alt text-secondary';
@@ -110,6 +128,20 @@ export function ArchitecturePipeline() {
                     isSelected ? selectedStyle : 'surface-card hover:border-[#354A66]'
                   }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="pipeline-active-rail"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                      className={`absolute bottom-2 left-0 top-2 w-1 rounded-r-full ${
+                        resolvedStatus === 'implemented'
+                          ? 'bg-[#43D9B5]'
+                          : resolvedStatus === 'library'
+                            ? 'bg-amber-400'
+                            : 'bg-[#60A5FA]'
+                      }`}
+                    />
+                  )}
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`tabular-nums relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${badgeBg}`}
@@ -124,7 +156,7 @@ export function ArchitecturePipeline() {
                         <span
                           className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${getStatusBadgeStyle(node.status)}`}
                         >
-                          {node.milestone.split(' ')[0]}
+                          {isM10Preview ? 'M10 Active' : node.milestone.split(' ')[0]}
                         </span>
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] text-secondary">
@@ -160,14 +192,14 @@ export function ArchitecturePipeline() {
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${getStatusBadgeStyle(selected.status)}`}
                   >
-                    {selected.status === 'implemented' ? (
+                    {effectiveStatus(selected.status) === 'implemented' ? (
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                    ) : selected.status === 'library' ? (
+                    ) : effectiveStatus(selected.status) === 'library' ? (
                       <Package className="h-3.5 w-3.5" />
                     ) : (
                       <Clock className="h-3.5 w-3.5" />
                     )}
-                    {selected.milestone}
+                    {isM10Preview ? `Active in M10 (${selected.milestone.split(' ')[0]})` : selected.milestone}
                   </span>
                   <span className="surface-alt rounded-full px-3 py-1 font-mono text-xs text-secondary">
                     {selected.boundary}
@@ -223,10 +255,14 @@ export function ArchitecturePipeline() {
             <div className="surface-card rounded-2xl p-5">
               <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-emerald">
                 <Lock className="h-3.5 w-3.5" />
-                <span>Verified in Current Offline CLI Build</span>
+                <span>
+                  {isM10Preview
+                    ? 'Verified M10 Runtime & Supply Chain Guarantees'
+                    : 'Verified in Current Offline CLI Build'}
+                </span>
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {IMPOSSIBLE_IN_M1A.map((item) => (
+                {(isM10Preview ? VERIFIED_IN_M10 : IMPOSSIBLE_IN_M1A).map((item) => (
                   <div
                     key={item}
                     className="surface-alt rounded-lg px-3 py-2 font-mono text-[11px] text-secondary"

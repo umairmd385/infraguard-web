@@ -13,7 +13,7 @@ export function ExitCodeMatrix() {
   });
 
   return (
-    <div className="surface-card rounded-2xl p-6 lg:col-span-7">
+    <div className="surface-card min-w-0 rounded-2xl p-6 lg:col-span-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-bold text-primary">
@@ -53,7 +53,7 @@ export function ExitCodeMatrix() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      <div tabIndex={0} className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
             <tr

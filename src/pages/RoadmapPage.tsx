@@ -12,10 +12,11 @@ import {
   Ban,
   PackageCheck,
 } from 'lucide-react';
-import { PACKAGE_STATS, MILESTONES } from '../data/infraguard';
+import { PACKAGE_STATS, MILESTONES, M6_STATE_DIFF_EXAMPLES } from '../data/infraguard';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePortalMode } from '../context/usePortalMode';
 
 type PkgFilter = 'all' | 'perfect' | 'kernel';
 
@@ -29,6 +30,8 @@ const BANNED_IMPORTS = ['net', 'net/http', 'crypto/tls', 'os/exec'] as const;
 
 export function RoadmapPage() {
   const [pkgFilter, setPkgFilter] = useState<PkgFilter>('all');
+  const { isM10Preview } = usePortalMode();
+  const completionPct = isM10Preview ? 100 : 38;
 
   usePageMeta({
     title: 'Roadmap & Qualification — InfraGuard',
@@ -94,52 +97,118 @@ export function RoadmapPage() {
             }
           />
 
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {MILESTONES.map((m) => (
-              <div
-                key={m.id}
-                className={`flex flex-col justify-between rounded-2xl border p-5 ${
-                  m.status === 'current'
-                    ? 'border-[#60A5FA]/55 bg-[#60A5FA]/[0.08]'
-                    : m.status === 'accepted'
-                      ? 'border-[#43D9B5]/40 bg-[#43D9B5]/[0.06]'
-                      : 'surface-card'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                        m.status === 'current'
-                          ? 'bg-[#60A5FA]/20 text-accent-cyan'
-                          : m.status === 'accepted'
-                            ? 'bg-[#43D9B5]/20 text-accent-emerald'
-                            : 'surface-alt text-muted'
-                      }`}
-                    >
-                      {m.statusLabel}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-display text-base font-semibold text-primary">
-                    {m.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-secondary">{m.summary}</p>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {m.deliverables.map((d) => (
-                    <span
-                      key={d}
-                      className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-secondary"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="mt-6 rounded-2xl border p-4" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+              <span className="font-semibold text-primary">
+                {isM10Preview
+                  ? 'Roadmap Gate Completion (M10 Preview: All M0–M10 Gates Verified)'
+                  : 'Accepted Foundation Progress (M0, M1-A, M1-B Accepted · M1-E-R1 In Qualification)'}
+              </span>
+              <span className="tabular-nums font-bold text-accent-emerald">{completionPct}%</span>
+            </div>
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-500/20">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${completionPct}%` }}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+                className="h-full rounded-full bg-gradient-to-r from-[#43D9B5] to-[#79B8FF]"
+              />
+            </div>
           </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {MILESTONES.map((m) => {
+              const resolvedStatus = isM10Preview ? 'accepted' : m.status;
+              return (
+                <div
+                  key={m.id}
+                  className={`flex flex-col justify-between rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5 ${
+                    resolvedStatus === 'current'
+                      ? 'border-[#60A5FA]/55 bg-[#60A5FA]/[0.08]'
+                      : resolvedStatus === 'accepted'
+                        ? 'border-[#43D9B5]/40 bg-[#43D9B5]/[0.06]'
+                        : 'surface-card'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          resolvedStatus === 'current'
+                            ? 'bg-[#60A5FA]/20 text-accent-cyan'
+                            : resolvedStatus === 'accepted'
+                              ? 'bg-[#43D9B5]/20 text-accent-emerald'
+                              : 'surface-alt text-muted'
+                        }`}
+                      >
+                        {isM10Preview ? 'M10 Active (Preview)' : m.statusLabel}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 font-display text-base font-semibold text-primary">
+                      {m.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-secondary">{m.summary}</p>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {m.deliverables.map((d) => (
+                      <span
+                        key={d}
+                        className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-secondary"
+                      >
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {isM10Preview && (
+            <div className="surface-card mt-8 rounded-2xl border-[#79B8FF]/35 p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-cyan">
+                    M6 Run-to-Run State Diff (Non-Report CLI Telemetry)
+                  </div>
+                  <h3 className="mt-1 font-display text-lg font-bold text-primary">
+                    {M6_STATE_DIFF_EXAMPLES[0].label}
+                  </h3>
+                </div>
+                <span className="rounded-full border border-[#43D9B5]/35 bg-[#43D9B5]/12 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
+                  {M6_STATE_DIFF_EXAMPLES[0].conclusiveRatio}
+                </span>
+              </div>
+              <p className="mt-2 font-mono text-xs text-secondary">
+                {M6_STATE_DIFF_EXAMPLES[0].ledgerStatus} · Exit {M6_STATE_DIFF_EXAMPLES[0].exitCode}
+              </p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {M6_STATE_DIFF_EXAMPLES[0].deltas.map((delta) => (
+                  <div key={delta.surface} className="surface-alt rounded-xl p-4">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                      <span className="font-semibold text-primary">{delta.surface}</span>
+                      <span
+                        className={
+                          delta.tone === 'rose'
+                            ? 'text-accent-rose'
+                            : delta.tone === 'emerald'
+                              ? 'text-accent-emerald'
+                              : delta.tone === 'amber'
+                                ? 'text-accent-amber'
+                                : 'text-accent-cyan'
+                        }
+                      >
+                        {delta.change}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs text-secondary">{delta.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

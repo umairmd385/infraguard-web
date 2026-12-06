@@ -21,11 +21,11 @@ html.dark {
   --border-code: #223247;
   --text-primary: #e5edf8;
   --text-secondary: #9fb0c7;
-  --text-muted: #6e829d;
+  --text-muted: #92a5bf;
   --accent-primary: #43d9b5;
   --accent-primary-strong: #2ec4a0;
   --accent-emerald: #43d9b5;
-  --accent-cyan: #60a5fa;
+  --accent-cyan: #79b8ff;
   --accent-amber: #fbbf24;
   --accent-rose: #fb7185;
   --accent-purple: #c084fc;
@@ -47,7 +47,7 @@ html.light {
   --border-code: #26364b;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #526075;
   --accent-primary: #0d9488;
   --accent-primary-strong: #0f766e;
   --accent-emerald: #0f766e;

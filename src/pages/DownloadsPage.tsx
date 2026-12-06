@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { AlertTriangle, Terminal, ExternalLink, ShieldAlert } from 'lucide-react';
-import { RELEASE_META } from '../data/infraguard';
+import { PRODUCT_STATUS, RELEASE_META } from '../data/infraguard';
 import { BrandLogo } from '../components/BrandLogo';
 import { BinaryDownloadsPanel } from '../components/setup/BinaryDownloadsPanel';
 import { ExitCodeMatrix } from '../components/setup/ExitCodeMatrix';
@@ -79,10 +79,11 @@ make build
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-accent-amber">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              <strong>Not Production Software:</strong> InfraGuard is pre-release. The bundled
-              download is an unsigned <strong>M1-A</strong> snapshot (`version`, `validate`,
-              `doctor`, `help`). Newer <strong>M1-B</strong> (`plan`) and <strong>M1-E-R1</strong>{' '}
-              candidates should be compiled directly from source until release signing (M10).
+              <strong>Pre-Release Status ({PRODUCT_STATUS.currentMilestone}):</strong>{' '}
+              {PRODUCT_STATUS.productionReady ? 'Production-ready.' : 'Not production-ready.'} The
+              bundled binary is an unsigned <strong>M1-A</strong> snapshot (`version`, `validate`,
+              `doctor`, `help`). Build from source for <strong>M1-B</strong> (`plan`) and{' '}
+              <strong>{PRODUCT_STATUS.currentMilestone}</strong> ({PRODUCT_STATUS.libraryQualificationStatus}).
             </span>
           </div>
         </motion.div>
@@ -101,7 +102,7 @@ make build
           </p>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div className="surface-card flex flex-col justify-between rounded-2xl p-6">
+            <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6">
               <div>
                 <div className="flex items-center gap-2.5">
                   <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-[#43D9B5]/15 font-mono text-xs font-bold text-accent-emerald">
@@ -121,13 +122,13 @@ make build
               </div>
 
               <CodeWindow className="mt-4" title="Host probe" copyText={doctorCmd}>
-                <pre className="overflow-x-auto p-4 font-mono text-xs text-[#43D9B5]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-[#43D9B5]">
                   <code>{doctorCmd}</code>
                 </pre>
               </CodeWindow>
             </div>
 
-            <div className="surface-card flex flex-col justify-between rounded-2xl p-6">
+            <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6">
               <div>
                 <div className="flex items-center gap-2.5">
                   <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-[#60A5FA]/15 font-mono text-xs font-bold text-accent-cyan">
@@ -146,7 +147,7 @@ make build
               </div>
 
               <CodeWindow className="mt-4" title="Trusted path setup" copyText={trustedDirCmd}>
-                <pre className="overflow-x-auto p-4 font-mono text-xs text-[#60A5FA]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-[#79B8FF]">
                   <code>{trustedDirCmd}</code>
                 </pre>
               </CodeWindow>
@@ -156,7 +157,7 @@ make build
 
         {/* Source Build & Exit Codes */}
         <section id="exit-matrix" className="mt-14 grid scroll-mt-20 gap-6 lg:grid-cols-12">
-          <div className="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
+          <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6 lg:col-span-5">
             <div>
               <div className="flex items-center gap-2">
                 <Terminal className="h-4 w-4 text-accent-cyan" />
@@ -169,7 +170,7 @@ make build
               </p>
 
               <CodeWindow className="mt-4" title="Source build" copyText={buildFromSourceCmd}>
-                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E5EDF8]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E5EDF8]">
                   <code>{buildFromSourceCmd}</code>
                 </pre>
               </CodeWindow>
@@ -186,7 +187,7 @@ make build
             <a
               href={RELEASE_META.repoUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-emerald hover:underline"
             >
               <span>Browse source on GitHub</span>

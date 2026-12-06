@@ -1,0 +1,53 @@
+name: Web CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Test, Build, Audit & Playwright
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Verify download checksums
+        run: (cd public/downloads && sha256sum -c SHA256SUMS.txt)
+
+      - name: Run dependency audit (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Run oxlint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Type-check and build production bundle
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E and accessibility checks
+        run: npm run test:e2e

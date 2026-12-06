@@ -69,9 +69,41 @@ export interface CandidateIntegration {
   notes: string;
 }
 
+export const PRODUCT_STATUS = {
+  releaseStage: 'pre-release',
+  currentMilestone: 'M1-E-R1',
+  acceptedMilestones: ['M0', 'M1-A', 'M1-B'] as const,
+  libraryQualificationStatus: 'CI green (amd64/arm64); pending independent qualification acceptance',
+  independentAcceptance: {
+    M0: true,
+    'M1-A': true,
+    'M1-B': true,
+    'M1-E-R1': false,
+  },
+  productionReady: false,
+  implementedCommands: ['version', 'validate', 'plan', 'doctor', 'help'] as const,
+  capabilities: {
+    configurationValidation: true,
+    authorization: true,
+    offlinePlanning: true,
+    hostCompatibilityChecks: true,
+    storageAndAuditLibraries: true,
+    networkAssessment: false,
+    externalScannerExecution: false,
+    awsAssessment: false,
+    kubernetesAssessment: false,
+    automaticRemediation: false,
+  },
+  supportedPlatforms: {
+    linuxAmd64: 'CI green · M1-A binary snapshot available (unsigned)',
+    linuxArm64: 'CI green · source build only (qualification pending)',
+    macOsWindows: 'Compile-only (`version` and `help`; Exit 6 otherwise)',
+  },
+} as const;
+
 export const RELEASE_META = {
   name: 'InfraGuard',
-  currentMilestone: 'M1-E-R1 (Pre-Release)',
+  currentMilestone: `${PRODUCT_STATUS.currentMilestone} (Pre-Release)`,
   snapshotMilestone: 'M1-A (Bundled Binary Snapshot)',
   commit: 'cb0ae32',
   revisionFull: '8c355c4a017f9eaed5a88dd887df4efee11725f6',
@@ -84,7 +116,7 @@ export const RELEASE_META = {
   binarySha256: 'c66b3701d208560bfa29b304764872fae7b860253997c6a8a735d00739c4620b',
   exampleSha256: '25391d2a1ee9559477c65da097f525aac736685a8ddb9468a95c76787d7d26d7',
   kernelMin: 'Linux 5.6+ (openat2 + renameat2)',
-};
+} as const;
 
 export const PACKAGE_STATS: PackageStat[] = [
   {
@@ -907,3 +939,91 @@ export const BLOCKED_CLOUD_ENDPOINTS = [
   '100.100.100.200',
   '168.63.129.16',
 ];
+
+export const M10_PREVIEW_STATUS = {
+  releaseStage: 'ga-preview',
+  currentMilestone: 'M10 Complete (Roadmap Preview)',
+  acceptedMilestones: [
+    'M0',
+    'M1-A',
+    'M1-B',
+    'M1-E',
+    'M1-C',
+    'M1-D',
+    'M1-Q',
+    'M2',
+    'M3-S',
+    'M3',
+    'M4-S',
+    'M4',
+    'M5',
+    'M6',
+    'M7',
+    'M8',
+    'M9',
+    'M10',
+  ] as const,
+  libraryQualificationStatus:
+    'Simulated M10 Complete state: netguard, supervisor, sandboxes, cloud/k8s modules, and signed SBOM pipeline active',
+  productionReady: true,
+  implementedCommands: ['version', 'validate', 'plan', 'doctor', 'run', 'diff', 'verify', 'help'] as const,
+  capabilities: {
+    configurationValidation: true,
+    authorization: true,
+    offlinePlanning: true,
+    hostCompatibilityChecks: true,
+    storageAndAuditLibraries: true,
+    networkAssessment: true,
+    externalScannerExecution: true,
+    awsAssessment: true,
+    kubernetesAssessment: true,
+    automaticRemediation: false,
+  },
+} as const;
+
+export const M6_STATE_DIFF_EXAMPLES = [
+  {
+    id: 'run-diff-prod',
+    label: 'Run #1042 -> #1043 (Production Edge + K8s)',
+    previousRun: 'run-2026-12-05T14:00Z (M10 Audit Root: 8f31c9...b21a)',
+    currentRun: 'run-2026-12-06T08:00Z (M10 Audit Root: c49e10...7d02)',
+    conclusiveRatio: '0.97 (threshold >= 0.80)',
+    exitCode: '5 (Policy Threshold Hit: high >= 1)',
+    ledgerStatus: 'Hash-chained audit sequence #001..#418 verified intact',
+    deltas: [
+      {
+        surface: 'Kubernetes / prod-eks',
+        change: 'NEW VIOLATION',
+        detail: 'deployment/ingress-proxy added hostNetwork: true (M8 k8s-pod-security)',
+        tone: 'rose' as const,
+      },
+      {
+        surface: 'TLS / api.example.com:443',
+        change: 'RESOLVED (verified)',
+        detail: 'TLS 1.0 fallback removed; TLS 1.3 ALPN h2 confirmed across 2 checks',
+        tone: 'emerald' as const,
+      },
+      {
+        surface: 'AWS IAM / ci-deployer',
+        change: 'UNCHANGED',
+        detail: 'Wildcard AssumeRole boundary remains within approved exception GR-2026-019',
+        tone: 'amber' as const,
+      },
+      {
+        surface: 'DNSSEC / legacy.example.com',
+        change: 'INCOMPLETE STATE PRESERVED',
+        detail: 'Resolver timeout preserved as inconclusive — never misclassified as resolved (S20)',
+        tone: 'cyan' as const,
+      },
+    ],
+  },
+] as const;
+
+export const M10_RELEASE_ARTIFACTS = {
+  version: 'v1.0.0-m10-preview',
+  sbomFormat: 'SPDX 2.3 JSON (syft + go version -m)',
+  cosignIdentity: 'https://github.com/umairmd385/infraguard/.github/workflows/release.yml@refs/tags/v1.0.0',
+  linuxAmd64Sha256: '4b92e1a0c7f38d42e1b69a0d38e5f1a290c4b8d1f3e7a90218c6d4e0f9b1a734',
+  linuxArm64Sha256: '9d18c4e7f20a5b63c8e1d9a47f30b2c5e8a1d4f790c3b6e2a5d8f1c470b9e3a6',
+  sbomSha256: 'e73a1b9c4d2f8056a1c3e5f7092b4d6f8a0c2e4b6d8f0a1c3e5b7d9f1a3c5e7b',
+} as const;

@@ -21,11 +21,14 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import {
   CANDIDATE_INTEGRATIONS,
   FAQ_ITEMS,
+  M10_PREVIEW_STATUS,
   MILESTONES,
+  PRODUCT_STATUS,
   RELEASE_META,
   USE_CASES,
 } from '../data/infraguard';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePortalMode } from '../context/usePortalMode';
 
 const BENEFITS = [
   {
@@ -78,6 +81,8 @@ const LIFECYCLE_STEPS = [
 
 export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { isM10Preview } = usePortalMode();
+  const activeStatus = isM10Preview ? M10_PREVIEW_STATUS : PRODUCT_STATUS;
 
   usePageMeta({
     title: 'InfraGuard — Security-First Infrastructure Assessment Framework',
@@ -85,10 +90,12 @@ export function LandingPage() {
       'Understand your infrastructure. Strengthen its security. A fail-closed, Go-based infrastructure security assessment framework for DevOps, Cloud, SRE, and Security Engineers.',
   });
 
-  const quickCmd = 'env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG ./bin/infraguard doctor';
+  const quickCmd = isM10Preview
+    ? 'env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG ./bin/infraguard run --config "$HOME/infraguard-config/prod.yaml"'
+    : 'env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG ./bin/infraguard doctor';
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative">
       {/* Hero Section */}
       <section className="bg-security-grid relative pb-16 pt-10 sm:pt-14 lg:pb-20">
         <div className="bg-radial-glow pointer-events-none absolute inset-0" />
@@ -100,12 +107,20 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="lg:col-span-6"
+              className="min-w-0 lg:col-span-6"
             >
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-secondary">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#43D9B5]/35 bg-[#43D9B5]/10 px-3 py-1 font-semibold text-accent-emerald">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#43D9B5]" />
-                  {RELEASE_META.currentMilestone}
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-semibold ${
+                    isM10Preview
+                      ? 'border-[#79B8FF]/45 bg-[#60A5FA]/15 text-accent-cyan'
+                      : 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-accent-emerald'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${isM10Preview ? 'bg-[#79B8FF]' : 'bg-[#43D9B5]'}`}
+                  />
+                  {activeStatus.currentMilestone}
                 </span>
                 <span className="surface-alt rounded-full px-3 py-1 text-[11px]">
                   Go {RELEASE_META.goVersion} · {RELEASE_META.license}
@@ -122,11 +137,24 @@ export function LandingPage() {
 
               <p className="mt-4 max-w-xl text-base leading-relaxed text-secondary sm:text-lg">
                 A unified, security-first infrastructure assessment framework designed for DevOps,
-                Cloud, SRE, and Security Engineers. Today&apos;s pre-release delivers{' '}
-                <code className="text-accent-emerald">validate</code>,{' '}
-                <code className="text-accent-emerald">plan</code>, and{' '}
-                <code className="text-accent-emerald">doctor</code> with strict authorization and
-                zero network execution.
+                Cloud, SRE, and Security Engineers.{' '}
+                {isM10Preview ? (
+                  <>
+                    In <strong className="text-accent-cyan">M10 Roadmap Preview</strong>,{' '}
+                    <code className="text-accent-emerald">run</code>,{' '}
+                    <code className="text-accent-emerald">diff</code>, and{' '}
+                    <code className="text-accent-emerald">verify</code> execute native checks,
+                    sandboxed adapters, and AWS/Kubernetes posture modules.
+                  </>
+                ) : (
+                  <>
+                    Today&apos;s pre-release delivers{' '}
+                    <code className="text-accent-emerald">validate</code>,{' '}
+                    <code className="text-accent-emerald">plan</code>, and{' '}
+                    <code className="text-accent-emerald">doctor</code> with strict authorization
+                    and zero network execution.
+                  </>
+                )}
               </p>
 
               {/* CTAs */}
@@ -151,7 +179,7 @@ export function LandingPage() {
                 <a
                   href={RELEASE_META.repoUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="surface-alt inline-flex items-center gap-1.5 rounded-xl px-4 py-3.5 text-sm font-medium text-secondary transition-colors hover:text-primary"
                 >
                   <Terminal className="h-4 w-4 text-accent-cyan" />
@@ -162,7 +190,7 @@ export function LandingPage() {
 
               {/* Inline Quick-Copy Command */}
               <div className="code-surface mt-6 flex max-w-xl items-center justify-between gap-3 rounded-xl px-4 py-2.5 shadow-inner">
-                <div className="flex min-w-0 items-center gap-2 overflow-x-auto font-mono text-xs text-[#E5EDF8]">
+                <div tabIndex={0} className="flex min-w-0 items-center gap-2 overflow-x-auto font-mono text-xs text-[#E5EDF8]">
                   <span className="select-none text-[#43D9B5]">$</span>
                   <code className="whitespace-nowrap">{quickCmd}</code>
                 </div>
@@ -180,7 +208,9 @@ export function LandingPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-accent-emerald" />
-                  No network assessment implemented yet
+                  {activeStatus.capabilities.networkAssessment
+                    ? 'NetGuard DNS pinning + M3/M4 sandboxes (M10 Preview)'
+                    : 'No network assessment implemented yet'}
                 </span>
               </div>
             </motion.div>
@@ -190,7 +220,7 @@ export function LandingPage() {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: 0.08 }}
-              className="lg:col-span-6"
+              className="min-w-0 lg:col-span-6"
             >
               <HeroGraphic />
             </motion.div>
@@ -227,12 +257,18 @@ export function LandingPage() {
             {BENEFITS.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col justify-between p-6"
+                className="flex flex-col justify-between p-6 transition-transform duration-200 hover:-translate-y-0.5"
                 style={{ backgroundColor: 'var(--bg-surface)' }}
               >
                 <div>
-                  <span className="surface-alt inline-block rounded-md px-2.5 py-0.5 font-mono text-[10px] font-medium text-accent-cyan">
-                    {item.status}
+                  <span
+                    className={`inline-block rounded-md px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                      isM10Preview
+                        ? 'border border-[#43D9B5]/35 bg-[#43D9B5]/12 text-accent-emerald'
+                        : 'surface-alt text-accent-cyan'
+                    }`}
+                  >
+                    {isM10Preview ? 'Active in M10 Preview' : item.status}
                   </span>
                   <h3 className="mt-4 font-display text-lg font-bold text-primary">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-secondary">{item.description}</p>
@@ -264,14 +300,19 @@ export function LandingPage() {
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
             {LIFECYCLE_STEPS.map((s) => (
-              <div key={s.step} className="surface-card flex flex-col justify-between rounded-xl p-4">
+              <div
+                key={s.step}
+                className="surface-card flex flex-col justify-between rounded-xl p-4 transition-transform duration-200 hover:-translate-y-0.5"
+              >
                 <div>
                   <span className="tabular-nums font-mono text-[11px] font-bold text-accent-emerald">
                     {s.step}
                   </span>
                   <div className="mt-2 font-display text-sm font-bold text-primary">{s.label}</div>
                 </div>
-                <div className="mt-3 font-mono text-[10px] text-muted">{s.state}</div>
+                <div className="mt-3 font-mono text-[10px] text-muted">
+                  {isM10Preview ? 'M10 Active Stage' : s.state}
+                </div>
               </div>
             ))}
           </div>
@@ -387,25 +428,25 @@ export function LandingPage() {
           />
 
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {MILESTONES.slice(0, 4).map((m) => (
+            {(isM10Preview ? MILESTONES.slice(4, 8) : MILESTONES.slice(0, 4)).map((m) => (
               <div
                 key={m.id}
-                className={`rounded-2xl border p-5 ${
-                  m.status === 'current'
-                    ? 'border-[#60A5FA]/50 bg-[#60A5FA]/[0.08]'
-                    : 'border-[#43D9B5]/35 bg-[#43D9B5]/[0.06]'
+                className={`rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5 ${
+                  isM10Preview || m.status === 'accepted'
+                    ? 'border-[#43D9B5]/35 bg-[#43D9B5]/[0.06]'
+                    : 'border-[#60A5FA]/50 bg-[#60A5FA]/[0.08]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                      m.status === 'current'
-                        ? 'bg-[#60A5FA]/20 text-accent-cyan'
-                        : 'bg-[#43D9B5]/20 text-accent-emerald'
+                      isM10Preview || m.status === 'accepted'
+                        ? 'bg-[#43D9B5]/20 text-accent-emerald'
+                        : 'bg-[#60A5FA]/20 text-accent-cyan'
                     }`}
                   >
-                    {m.statusLabel}
+                    {isM10Preview ? 'M10 Verified (Preview)' : m.statusLabel}
                   </span>
                 </div>
                 <h3 className="mt-3 font-display text-base font-bold text-primary">{m.title}</h3>

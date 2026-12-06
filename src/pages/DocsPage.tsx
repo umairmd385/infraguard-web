@@ -77,7 +77,7 @@ export function DocsPage() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Sticky Sidebar */}
-          <aside className="lg:col-span-3">
+          <aside className="min-w-0 lg:col-span-3">
             <div className="surface-card sticky top-24 rounded-2xl p-4">
               <div className="flex items-center gap-2 px-2 pb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
                 <BookOpen className="h-3.5 w-3.5 text-accent-emerald" />
@@ -110,7 +110,7 @@ export function DocsPage() {
           </aside>
 
           {/* Documentation Content */}
-          <div className="space-y-14 lg:col-span-9">
+          <div className="min-w-0 space-y-14 lg:col-span-9">
             <section id="requirements" className="scroll-mt-24">
               <h2 className="font-display text-2xl font-bold text-primary">
                 Installation &amp; Host Requirements
@@ -138,7 +138,7 @@ export function DocsPage() {
                 title="Build & qualify host"
                 copyText={`make build\n./bin/infraguard doctor`}
               >
-                <pre className="overflow-x-auto p-4 font-mono text-xs text-[#43D9B5]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-[#43D9B5]">
                   <code>{`make build\n./bin/infraguard doctor`}</code>
                 </pre>
               </CodeWindow>
@@ -231,7 +231,7 @@ export function DocsPage() {
                 title="Install config into a trusted 0700 directory"
                 copyText={`install -D -m 600 configs/example.yaml "$HOME/infraguard-config/example.yaml"\n./bin/infraguard validate --config "$HOME/infraguard-config/example.yaml"\n./bin/infraguard plan --config "$HOME/infraguard-config/example.yaml"`}
               >
-                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E5EDF8]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E5EDF8]">
                   <code>{`install -D -m 600 configs/example.yaml "$HOME/infraguard-config/example.yaml"\n./bin/infraguard validate --config "$HOME/infraguard-config/example.yaml"\n./bin/infraguard plan --config "$HOME/infraguard-config/example.yaml"`}</code>
                 </pre>
               </CodeWindow>

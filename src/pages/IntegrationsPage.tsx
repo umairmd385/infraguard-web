@@ -1,15 +1,28 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { CANDIDATE_INTEGRATIONS } from '../data/infraguard';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePortalMode } from '../context/usePortalMode';
+
+type DomainFilter = 'all' | 'sandbox' | 'native';
 
 export function IntegrationsPage() {
+  const { isM10Preview } = usePortalMode();
+  const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
+
   usePageMeta({
     title: 'Candidate Integrations — InfraGuard',
     description:
       'Planned evaluation candidates and native cloud/Kubernetes modules for InfraGuard. None are currently supported or guaranteed.',
+  });
+
+  const rows = CANDIDATE_INTEGRATIONS.filter((row) => {
+    if (domainFilter === 'sandbox') return row.status === 'Planned evaluation';
+    if (domainFilter === 'native') return row.status === 'Planned native module';
+    return true;
   });
 
   return (
@@ -33,18 +46,64 @@ export function IntegrationsPage() {
 
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-400/35 bg-amber-400/10 px-5 py-4 text-xs leading-relaxed text-accent-amber">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            className={`mb-6 flex items-start gap-3 rounded-2xl border px-5 py-4 text-xs leading-relaxed ${
+              isM10Preview
+                ? 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-accent-emerald'
+                : 'border-amber-400/35 bg-amber-400/10 text-accent-amber'
+            }`}
+          >
+            {isM10Preview ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            )}
             <div>
-              <strong>No Supported External Integrations Today:</strong> Every external tool listed
-              below is a planned evaluation candidate only. None of this qualification work has
-              started, and listing a tool does not imply endorsement, partnership, or guaranteed
-              inclusion.
+              {isM10Preview ? (
+                <>
+                  <strong>M10 Roadmap Preview — Sandboxed &amp; Native Ecosystem Active:</strong>{' '}
+                  Visualizing all <code className="text-primary">M3-S</code> passive sandboxes,{' '}
+                  <code className="text-primary">M4-S</code> active containment adapters, and{' '}
+                  <code className="text-primary">M7–M9</code> read-only cloud/Kubernetes modules. Live
+                  repository binaries remain at <code className="text-primary">M1-E-R1</code>.
+                </>
+              ) : (
+                <>
+                  <strong>No Supported External Integrations Today:</strong> Every external tool listed
+                  below is a planned evaluation candidate only. None of this qualification work has
+                  started, and listing a tool does not imply endorsement, partnership, or guaranteed
+                  inclusion.
+                </>
+              )}
             </div>
           </div>
 
+          <div className="mb-4 flex flex-wrap gap-2">
+            {(
+              [
+                { id: 'all', label: `All (${CANDIDATE_INTEGRATIONS.length})` },
+                { id: 'sandbox', label: 'Sandboxed Adapters (M3/M4)' },
+                { id: 'native', label: 'Native Cloud / K8s / Host (M7–M9)' },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={domainFilter === f.id}
+                onClick={() => setDomainFilter(f.id)}
+                className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
+                  domainFilter === f.id
+                    ? 'border-[#43D9B5]/45 bg-[#43D9B5]/15 font-semibold text-accent-emerald'
+                    : 'surface-card text-secondary hover:text-primary'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
           <div className="surface-card overflow-hidden rounded-2xl">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr
@@ -59,7 +118,7 @@ export function IntegrationsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                  {CANDIDATE_INTEGRATIONS.map((row) => (
+                  {rows.map((row) => (
                     <tr key={row.domain} className="align-top">
                       <td className="px-5 py-4 font-medium text-primary">{row.domain}</td>
                       <td className="px-5 py-4 font-mono font-semibold text-accent-emerald">
@@ -67,8 +126,14 @@ export function IntegrationsPage() {
                       </td>
                       <td className="px-5 py-4 font-mono text-secondary">{row.milestone}</td>
                       <td className="px-5 py-4">
-                        <span className="surface-alt inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-accent-cyan">
-                          {row.status}
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                            isM10Preview
+                              ? 'border border-[#43D9B5]/35 bg-[#43D9B5]/12 text-accent-emerald'
+                              : 'surface-alt text-accent-cyan'
+                          }`}
+                        >
+                          {isM10Preview ? 'Qualified (M10 Preview)' : row.status}
                         </span>
                       </td>
                       <td className="px-5 py-4 text-secondary">{row.notes}</td>

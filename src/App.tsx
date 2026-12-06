@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { LandingPage } from './pages/LandingPage';
 import { ThemeProvider } from './context/ThemeContext';
+import { PortalModeProvider } from './context/PortalModeContext';
 
 const FeaturesPage = lazy(() =>
   import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage })),
@@ -86,39 +87,41 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
-        <BrowserRouter>
-          <ScrollManager />
-          <div
-            className="flex min-h-screen flex-col transition-colors duration-200"
-            style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
-          >
-            <Navbar />
-            <main className="flex-1">
-              <ErrorBoundary>
-                <Suspense fallback={null}>
-                  <Routes>
-                    <Route path="/" element={<LandingPage />} />
-                    <Route path="/features" element={<FeaturesPage />} />
-                    <Route path="/architecture" element={<ArchitecturePage />} />
-                    <Route path="/use-cases" element={<UseCasesPage />} />
-                    <Route path="/integrations" element={<IntegrationsPage />} />
-                    <Route path="/docs" element={<DocsPage />} />
-                    <Route path="/playground" element={<PlaygroundPage />} />
-                    <Route path="/downloads" element={<DownloadsPage />} />
-                    <Route path="/roadmap" element={<RoadmapPage />} />
-                    <Route path="/security" element={<SecurityPage />} />
-                    <Route path="/changelog" element={<ChangelogPage />} />
-                    <Route path="/simulator" element={<Navigate to="/playground" replace />} />
-                    <Route path="/setup" element={<Navigate to="/downloads" replace />} />
-                    <Route path="/verification" element={<Navigate to="/roadmap" replace />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </Suspense>
-              </ErrorBoundary>
-            </main>
-            <Footer />
-          </div>
-        </BrowserRouter>
+        <PortalModeProvider>
+          <BrowserRouter>
+            <ScrollManager />
+            <div
+              className="flex min-h-screen flex-col transition-colors duration-200"
+              style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+            >
+              <Navbar />
+              <main className="flex-1">
+                <ErrorBoundary>
+                  <Suspense fallback={null}>
+                    <Routes>
+                      <Route path="/" element={<LandingPage />} />
+                      <Route path="/features" element={<FeaturesPage />} />
+                      <Route path="/architecture" element={<ArchitecturePage />} />
+                      <Route path="/use-cases" element={<UseCasesPage />} />
+                      <Route path="/integrations" element={<IntegrationsPage />} />
+                      <Route path="/docs" element={<DocsPage />} />
+                      <Route path="/playground" element={<PlaygroundPage />} />
+                      <Route path="/downloads" element={<DownloadsPage />} />
+                      <Route path="/roadmap" element={<RoadmapPage />} />
+                      <Route path="/security" element={<SecurityPage />} />
+                      <Route path="/changelog" element={<ChangelogPage />} />
+                      <Route path="/simulator" element={<Navigate to="/playground" replace />} />
+                      <Route path="/setup" element={<Navigate to="/downloads" replace />} />
+                      <Route path="/verification" element={<Navigate to="/roadmap" replace />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                  </Suspense>
+                </ErrorBoundary>
+              </main>
+              <Footer />
+            </div>
+          </BrowserRouter>
+        </PortalModeProvider>
       </ThemeProvider>
     </MotionConfig>
   );

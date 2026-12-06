@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Clock, Package, ShieldAlert } from 'lucide-re
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { usePortalMode } from '../context/usePortalMode';
 
 const IMPLEMENTED_TODAY = [
   'Strict single-document YAML v1 parser rejecting anchors, aliases, tags, nulls, duplicate keys, and type coercion.',
@@ -31,6 +32,8 @@ const NOT_THIS_TOOL = [
 ] as const;
 
 export function FeaturesPage() {
+  const { isM10Preview } = usePortalMode();
+
   usePageMeta({
     title: 'Features — InfraGuard',
     description:
@@ -41,10 +44,18 @@ export function FeaturesPage() {
     <div>
       <PageHeader
         breadcrumb="Features"
-        eyebrow="Capabilities Matrix"
-        eyebrowTone="emerald"
-        title="Implemented Foundation & Planned Capabilities"
-        description="A transparent split between what runs today in the CLI/libraries versus capabilities gated behind upcoming security milestones."
+        eyebrow={isM10Preview ? 'M10 Full Roadmap Preview' : 'Capabilities Matrix'}
+        eyebrowTone={isM10Preview ? 'cyan' : 'emerald'}
+        title={
+          isM10Preview
+            ? 'Full Framework Capabilities (M0–M10 Preview)'
+            : 'Implemented Foundation & Planned Capabilities'
+        }
+        description={
+          isM10Preview
+            ? 'Previewing all gated milestones as active: M1-A/B core, M1-C netguard, M2 native baseline, M3/M4 sandboxed scanners, M6 diff telemetry, and M7–M10 cloud/K8s/signing.'
+            : 'A transparent split between what runs today in the CLI/libraries versus capabilities gated behind upcoming security milestones.'
+        }
         aside={
           <Link
             to="/playground"
@@ -78,17 +89,35 @@ export function FeaturesPage() {
             </div>
 
             <div className="surface-card rounded-2xl p-6 sm:p-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#60A5FA]/35 bg-[#60A5FA]/10 px-3 py-1 font-mono text-xs font-semibold text-accent-cyan">
-                <Clock className="h-3.5 w-3.5" />
-                <span>Planned (M1-C through M10)</span>
+              <div
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
+                  isM10Preview
+                    ? 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-accent-emerald'
+                    : 'border-[#60A5FA]/35 bg-[#60A5FA]/10 text-accent-cyan'
+                }`}
+              >
+                {isM10Preview ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Clock className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {isM10Preview ? 'Active in M10 Preview (M1-C through M10)' : 'Planned (M1-C through M10)'}
+                </span>
               </div>
               <ul className="mt-6 space-y-3">
                 {PLANNED_FEATURES.map((item) => (
                   <li
                     key={item}
-                    className="surface-alt flex items-start gap-3 rounded-xl px-4 py-3 text-sm text-secondary"
+                    className={`surface-alt flex items-start gap-3 rounded-xl px-4 py-3 text-sm ${
+                      isM10Preview ? 'text-primary' : 'text-secondary'
+                    }`}
                   >
-                    <Package className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                    {isM10Preview ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" />
+                    ) : (
+                      <Package className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                    )}
                     <span>{item}</span>
                   </li>
                 ))}

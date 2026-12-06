@@ -11,7 +11,7 @@ export function YamlCodeBlock({ yaml, keyPrefix = 'yaml' }: YamlCodeBlockProps) 
   const lines = yaml.trimEnd().split('\n');
 
   return (
-    <div className="overflow-x-auto p-5 font-mono text-xs leading-6">
+    <div tabIndex={0} className="overflow-x-auto p-5 font-mono text-xs leading-6">
       {lines.map((line, idx) => {
         const commentIdx = line.indexOf('#');
         const codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
@@ -22,20 +22,20 @@ export function YamlCodeBlock({ yaml, keyPrefix = 'yaml' }: YamlCodeBlockProps) 
 
         return (
           <div key={`${keyPrefix}-${idx}`} className="flex gap-4">
-            <span className="tabular-nums w-5 shrink-0 select-none text-right text-[11px] text-[#5B708B]">
+            <span className="tabular-nums w-5 shrink-0 select-none text-right text-[11px] text-[#788CA6]">
               {idx + 1}
             </span>
             <span className="whitespace-pre">
               {colonIdx > 0 ? (
                 <>
-                  <span className="text-[#60A5FA]">{codePart.slice(0, colonIdx)}</span>
-                  <span className="text-[#6E829D]">:</span>
+                  <span className="text-[#79B8FF]">{codePart.slice(0, colonIdx)}</span>
+                  <span className="text-[#92A5BF]">:</span>
                   <span className="text-[#E5EDF8]">{codePart.slice(colonIdx + 1)}</span>
                 </>
               ) : (
                 <span className="text-[#43D9B5]">{codePart}</span>
               )}
-              {commentPart && <span className="italic text-[#6E829D]">{commentPart}</span>}
+              {commentPart && <span className="italic text-[#92A5BF]">{commentPart}</span>}
             </span>
           </div>
         );
@@ -70,7 +70,7 @@ export function CodeWindow({
 }: CodeWindowProps) {
   return (
     <div
-      className={`code-surface flex flex-col justify-between overflow-hidden rounded-2xl shadow-xl ${className}`}
+      className={`code-surface flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl shadow-xl ${className}`}
     >
       <div>
         <div className="code-header flex flex-wrap items-center justify-between gap-2 px-4 py-3">

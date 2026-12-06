@@ -10,17 +10,21 @@ import {
 } from 'lucide-react';
 import { CodeWindow, YamlCodeBlock } from '../ui/CodeWindow';
 import { buildPlaygroundYaml, validatePlaygroundConfig } from '../../utils/configValidation';
+import { usePortalMode } from '../../context/usePortalMode';
 
-const ALL_MODULES = ['dns', 'email', 'tls', 'http'] as const;
-type PresetId = 'baseline' | 'resolver' | 'imds' | 'dot853' | 'private';
+const BASELINE_MODULES = ['dns', 'email', 'tls', 'http'] as const;
+const M10_EXTRA_MODULES = ['aws-iam', 'k8s-rbac', 'docker-cis', 'repo-secrets'] as const;
+type PresetId = 'baseline' | 'resolver' | 'imds' | 'dot853' | 'private' | 'm7-aws' | 'm8-k8s';
 
 export function ConfigBuilderPanel() {
   const baseId = useId();
+  const { isM10Preview } = usePortalMode();
   const [projectName, setProjectName] = useState('example-audit');
   const [environment, setEnvironment] = useState('production');
   const [domainsInput, setDomainsInput] = useState('example.com');
   const [cidrsInput, setCidrsInput] = useState('');
   const [network, setNetwork] = useState<'public' | 'private'>('public');
+  const [activity, setActivity] = useState<string>('baseline');
   const [modules, setModules] = useState<string[]>(['dns', 'email', 'tls', 'http']);
   const [resolver, setResolver] = useState('');
   const [failOn, setFailOn] = useState('high');
@@ -34,6 +38,7 @@ export function ConfigBuilderPanel() {
       setDomainsInput('example.com');
       setCidrsInput('');
       setNetwork('public');
+      setActivity('baseline');
       setModules(['dns', 'email', 'tls', 'http']);
       setResolver('');
       setFailOn('high');
@@ -43,6 +48,7 @@ export function ConfigBuilderPanel() {
       setDomainsInput('example.com, api.example.com');
       setCidrsInput('');
       setNetwork('public');
+      setActivity('baseline');
       setModules(['dns', 'tls']);
       setResolver('127.0.0.1:5353');
       setFailOn('medium');
@@ -52,6 +58,7 @@ export function ConfigBuilderPanel() {
       setDomainsInput('example.com');
       setCidrsInput('');
       setNetwork('public');
+      setActivity('baseline');
       setModules(['dns']);
       setResolver('169.254.169.254');
       setFailOn('high');
@@ -61,9 +68,34 @@ export function ConfigBuilderPanel() {
       setDomainsInput('example.com');
       setCidrsInput('');
       setNetwork('public');
+      setActivity('baseline');
       setModules(['dns']);
       setResolver('1.1.1.1:853');
       setFailOn('high');
+    } else if (preset === 'm7-aws') {
+      setProjectName('aws-prod-posture');
+      setEnvironment('production');
+      setDomainsInput('api.example.com');
+      setCidrsInput('');
+      setNetwork('private');
+      setActivity('internal');
+      setModules(['dns', 'tls', 'aws-iam']);
+      setResolver('');
+      setFailOn('high');
+      setGrantsFile('./grants-aws-ro.yaml');
+      setGrantId('GR-AWS-RO-2026');
+    } else if (preset === 'm8-k8s') {
+      setProjectName('eks-cluster-audit');
+      setEnvironment('production');
+      setDomainsInput('');
+      setCidrsInput('10.42.0.0/16');
+      setNetwork('private');
+      setActivity('internal');
+      setModules(['k8s-rbac', 'docker-cis']);
+      setResolver('');
+      setFailOn('high');
+      setGrantsFile('./grants-k8s-ro.yaml');
+      setGrantId('GR-K8S-RO-2026');
     } else {
       setProjectName('corp-internal');
       setEnvironment('staging');
@@ -107,23 +139,26 @@ export function ConfigBuilderPanel() {
       domains,
       cidrs,
       network,
-      activity: 'baseline' as const,
+      activity,
       modules,
       resolver,
       failOn,
       grantsFile,
       grantId,
     }),
-    [projectName, environment, domains, cidrs, network, modules, resolver, failOn, grantsFile, grantId]
+    [projectName, environment, domains, cidrs, network, activity, modules, resolver, failOn, grantsFile, grantId]
   );
 
-  const validationErrors = useMemo(() => validatePlaygroundConfig(configInput), [configInput]);
+  const validationErrors = useMemo(
+    () => validatePlaygroundConfig(configInput, { allowM10Preview: isM10Preview }),
+    [configInput, isM10Preview]
+  );
   const errorFor = (field: string) => validationErrors.find((e) => e.field === field);
 
   const policyChecks = [
     {
       label: 'Schema & Project',
-      ok: !errorFor('project.name') && !errorFor('project.environment'),
+      ok: !errorFor('project.name') && !errorFor('project.environment') && !errorFor('assessment.activity'),
     },
     {
       label: 'Modules Selected',
@@ -223,6 +258,24 @@ export function ConfigBuilderPanel() {
             >
               Private (Missing Grant)
             </button>
+            {isM10Preview && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => applyPreset('m7-aws')}
+                  className="surface-card rounded-lg px-3 py-1.5 font-mono text-xs text-accent-cyan transition-colors hover:border-[#79B8FF]/50"
+                >
+                  M7 AWS Read-Only
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset('m8-k8s')}
+                  className="surface-card rounded-lg px-3 py-1.5 font-mono text-xs text-accent-emerald transition-colors hover:border-[#43D9B5]/50"
+                >
+                  M8 Kubernetes Cluster
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -324,7 +377,39 @@ export function ConfigBuilderPanel() {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor={`${baseId}-activity`}
+                  className="block font-mono text-xs text-secondary"
+                >
+                  assessment.activity
+                </label>
+                <select
+                  id={`${baseId}-activity`}
+                  value={activity}
+                  onChange={(e) => setActivity(e.target.value)}
+                  className={getInputClass(Boolean(errorFor('assessment.activity')))}
+                >
+                  <option value="baseline">baseline (implemented)</option>
+                  <option value="passive">
+                    {isM10Preview ? 'passive (M3 sandbox)' : 'passive (planned M3)'}
+                  </option>
+                  <option value="active">
+                    {isM10Preview ? 'active (M4 grant required)' : 'active (planned M4)'}
+                  </option>
+                  <option value="repository">
+                    {isM10Preview ? 'repository (M4 repo policy)' : 'repository (planned M4)'}
+                  </option>
+                  {isM10Preview && <option value="internal">internal (M7–M9 cloud/k8s/host)</option>}
+                </select>
+                {errorFor('assessment.activity') && (
+                  <p className="mt-1 font-mono text-[11px] text-accent-rose">
+                    {errorFor('assessment.activity')?.message}
+                  </p>
+                )}
+              </div>
+
               <div>
                 <label
                   htmlFor={`${baseId}-network`}
@@ -365,7 +450,8 @@ export function ConfigBuilderPanel() {
               </div>
             </div>
 
-            {network === 'private' && (
+            {(network === 'private' ||
+              (isM10Preview && ['active', 'repository', 'internal'].includes(activity))) && (
               <div className="grid gap-4 rounded-xl border border-amber-400/25 bg-amber-400/5 p-3.5 sm:grid-cols-2">
                 <div>
                   <label
@@ -404,10 +490,11 @@ export function ConfigBuilderPanel() {
 
             <div>
               <span className="block font-mono text-xs text-secondary">
-                assessment.modules (baseline)
+                assessment.modules ({isM10Preview ? 'M2–M9 preview' : 'baseline'})
               </span>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Assessment modules">
-                {ALL_MODULES.map((mod) => {
+                {(isM10Preview ? [...BASELINE_MODULES, ...M10_EXTRA_MODULES] : BASELINE_MODULES).map(
+                  (mod) => {
                   const active = modules.includes(mod);
                   return (
                     <button

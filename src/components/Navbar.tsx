@@ -11,9 +11,10 @@ import {
   Moon,
   ChevronDown,
 } from 'lucide-react';
-import { RELEASE_META } from '../data/infraguard';
+import { PRODUCT_STATUS, RELEASE_META } from '../data/infraguard';
 import { BrandLogo } from './BrandLogo';
 import { useTheme } from '../context/useTheme';
+import { usePortalMode } from '../context/usePortalMode';
 
 const PRODUCT_MENU = [
   { label: 'Overview', desc: 'Framework introduction & benefits', to: '/' },
@@ -37,6 +38,7 @@ export function Navbar() {
   const [productOpenPath, setProductOpenPath] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+  const { portalMode, isM10Preview, setPortalMode } = usePortalMode();
 
   const productOpen = productOpenPath === pathname;
   const mobileOpen = mobileOpenPath === pathname;
@@ -83,8 +85,14 @@ export function Navbar() {
               <span className="font-display text-lg font-bold tracking-tight text-primary">
                 InfraGuard
               </span>
-              <span className="rounded-md border border-teal-400/35 bg-teal-400/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-emerald">
-                M1-E-R1
+              <span
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                  isM10Preview
+                    ? 'border-[#79B8FF]/45 bg-[#60A5FA]/15 text-accent-cyan'
+                    : 'border-teal-400/35 bg-teal-400/10 text-accent-emerald'
+                }`}
+              >
+                {isM10Preview ? 'M10 Preview' : PRODUCT_STATUS.currentMilestone}
               </span>
             </div>
             <span className="hidden text-[11px] text-secondary sm:block">
@@ -174,6 +182,47 @@ export function Navbar() {
 
         {/* Right Action Cluster */}
         <div className="hidden items-center gap-2 md:flex">
+          <div
+            role="group"
+            aria-label="Portal roadmap view mode"
+            className="surface-alt relative inline-flex items-center rounded-xl p-0.5 font-mono text-[11px]"
+          >
+            <button
+              type="button"
+              aria-pressed={!isM10Preview}
+              onClick={() => setPortalMode('current')}
+              className={`relative z-10 rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
+                !isM10Preview ? 'text-[#06131C]' : 'text-secondary hover:text-primary'
+              }`}
+            >
+              {!isM10Preview && (
+                <motion.span
+                  layoutId="portal-mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-[#43D9B5]"
+                />
+              )}
+              <span>M1-E-R1</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={isM10Preview}
+              onClick={() => setPortalMode('m10')}
+              className={`relative z-10 rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
+                isM10Preview ? 'text-[#06131C]' : 'text-secondary hover:text-primary'
+              }`}
+            >
+              {isM10Preview && (
+                <motion.span
+                  layoutId="portal-mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-[#79B8FF]"
+                />
+              )}
+              <span>M10 Preview</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -191,7 +240,7 @@ export function Navbar() {
           <a
             href={RELEASE_META.repoUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="surface-alt inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-secondary transition-colors hover:border-blue-400/45 hover:text-primary"
           >
             <Terminal className="h-3.5 w-3.5 text-accent-cyan" />
@@ -251,7 +300,42 @@ export function Navbar() {
               borderColor: 'var(--border-subtle)',
             }}
           >
-            <div className="max-h-[75vh] space-y-1 overflow-y-auto px-4 py-4">
+            <nav
+              aria-label="Mobile navigation"
+              className="max-h-[75vh] space-y-1 overflow-y-auto px-4 py-4"
+            >
+              <div className="mb-3 rounded-xl border p-2.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                <div className="px-1 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                  Portal View Mode
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 font-mono text-xs">
+                  <button
+                    type="button"
+                    aria-pressed={portalMode === 'current'}
+                    onClick={() => setPortalMode('current')}
+                    className={`rounded-lg px-2.5 py-1.5 font-semibold ${
+                      portalMode === 'current'
+                        ? 'bg-[#43D9B5] text-[#06131C]'
+                        : 'surface-alt text-secondary'
+                    }`}
+                  >
+                    Current (M1-E-R1)
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={portalMode === 'm10'}
+                    onClick={() => setPortalMode('m10')}
+                    className={`rounded-lg px-2.5 py-1.5 font-semibold ${
+                      portalMode === 'm10'
+                        ? 'bg-[#79B8FF] text-[#06131C]'
+                        : 'surface-alt text-secondary'
+                    }`}
+                  >
+                    M10 Preview
+                  </button>
+                </div>
+              </div>
+
               <div className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-muted">
                 Product &amp; Capabilities
               </div>
@@ -300,12 +384,42 @@ export function Navbar() {
               <a
                 href={RELEASE_META.repoUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-secondary hover:text-primary"
               >
                 <span>GitHub Repository</span>
                 <ExternalLink className="h-4 w-4" />
               </a>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Transparent M10 Roadmap Preview Banner */}
+      <AnimatePresence>
+        {isM10Preview && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden border-t bg-[#60A5FA]/[0.08]"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">
+              <span className="text-primary">
+                <strong className="font-mono text-accent-cyan">M10 Roadmap Preview Mode:</strong>{' '}
+                Visualizing full <code className="text-primary">M0–M10</code> architecture (`netguard`,
+                sandboxes, AWS/K8s/Docker modules &amp; signed SBOM). Live core repo stays at{' '}
+                <code className="text-accent-emerald">{PRODUCT_STATUS.currentMilestone}</code>.
+              </span>
+              <button
+                type="button"
+                onClick={() => setPortalMode('current')}
+                className="font-mono text-[11px] font-semibold text-accent-emerald hover:underline"
+              >
+                Switch back to Current ({PRODUCT_STATUS.currentMilestone})
+              </button>
             </div>
           </motion.div>
         )}

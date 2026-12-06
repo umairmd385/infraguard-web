@@ -58,7 +58,7 @@ export function PlaygroundPage() {
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
             <ExitCodeMatrix />
 
-            <div className="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
+            <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6 lg:col-span-5">
               <div>
                 <h3 className="font-display text-lg font-bold text-primary">
                   Pre-Execution Gate Precedence

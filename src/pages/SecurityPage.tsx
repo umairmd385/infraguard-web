@@ -90,7 +90,7 @@ export function SecurityPage() {
           />
 
           <div className="surface-card mt-8 overflow-hidden rounded-2xl">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr
