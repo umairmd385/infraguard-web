@@ -9,7 +9,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function PlaygroundPage() {
   usePageMeta({
-    title: 'Configuration Playground & Simulator — InfraGuard',
+    title: 'Configuration Playground & Simulator: InfraGuard',
     description:
       'Educational client-side YAML configuration generator, fail-closed refusal simulator, and deterministic exit code reference for InfraGuard.',
   });
@@ -47,7 +47,7 @@ export function PlaygroundPage() {
             rightSlot={
               <Link
                 to="/docs"
-                className="surface-card inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:border-[#43D9B5]/45"
+                className="surface-card inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:border-accent/45"
               >
                 <span>Read CLI Documentation</span>
                 <ArrowRight className="h-3.5 w-3.5" />

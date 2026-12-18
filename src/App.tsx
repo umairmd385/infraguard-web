@@ -95,6 +95,7 @@ export function App() {
               style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
             >
               <Navbar />
+              <div className="scroll-spine" aria-hidden="true" />
               <main className="flex-1">
                 <ErrorBoundary>
                   <Suspense fallback={null}>

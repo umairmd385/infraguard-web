@@ -35,7 +35,7 @@ export function FeaturesPage() {
   const { isM10Preview } = usePortalMode();
 
   usePageMeta({
-    title: 'Features — InfraGuard',
+    title: 'Features: InfraGuard',
     description:
       'Implemented capabilities in InfraGuard M1-E-R1 vs. planned assessment modules across DNS, TLS, HTTP, cloud, and Kubernetes.',
   });
@@ -71,9 +71,9 @@ export function FeaturesPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="surface-card rounded-2xl p-6 sm:p-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#43D9B5]/35 bg-[#43D9B5]/10 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Implemented Today (M1-A / M1-B / M1-E-R1 Libs)</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-emerald">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Implemented Today (M1-A, M1-B, M1-E-R1 Libs)</span>
               </div>
               <ul className="mt-6 space-y-3">
                 {IMPLEMENTED_TODAY.map((item) => (
@@ -81,7 +81,7 @@ export function FeaturesPage() {
                     key={item}
                     className="surface-alt flex items-start gap-3 rounded-xl px-4 py-3 text-sm text-primary"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -90,16 +90,16 @@ export function FeaturesPage() {
 
             <div className="surface-card rounded-2xl p-6 sm:p-8">
               <div
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
                   isM10Preview
-                    ? 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-accent-emerald'
-                    : 'border-[#60A5FA]/35 bg-[#60A5FA]/10 text-accent-cyan'
+                    ? 'border-accent/35 bg-accent/10 text-accent-emerald'
+                    : 'border-cloud/35 bg-cloud/10 text-accent-cyan'
                 }`}
               >
                 {isM10Preview ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
-                  <Clock className="h-3.5 w-3.5" />
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>
                   {isM10Preview ? 'Active in M10 Preview (M1-C through M10)' : 'Planned (M1-C through M10)'}
@@ -114,9 +114,9 @@ export function FeaturesPage() {
                     }`}
                   >
                     {isM10Preview ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" aria-hidden="true" />
                     ) : (
-                      <Package className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                      <Package className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" aria-hidden="true" />
                     )}
                     <span>{item}</span>
                   </li>
@@ -127,16 +127,11 @@ export function FeaturesPage() {
         </div>
       </section>
 
-      <section
-        className="border-t py-16"
-        style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-subtle)' }}
-      >
+      <section className="border-t border-rule bg-paper-3 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
-            eyebrow="Explicit Boundaries"
-            eyebrowTone="amber"
-            title="What InfraGuard is NOT"
-            description="InfraGuard complements existing engineering and security controls—it never automatically modifies infrastructure or certifies compliance."
+            title="What InfraGuard is not"
+            description="InfraGuard complements existing engineering and security controls: it never automatically modifies infrastructure or certifies compliance."
           />
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

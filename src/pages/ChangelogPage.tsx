@@ -6,7 +6,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ChangelogPage() {
   usePageMeta({
-    title: 'Changelog — InfraGuard',
+    title: 'Changelog: InfraGuard',
     description:
       'Verified milestone implementation progression for InfraGuard from M0 architecture through M1-A, M1-B, and M1-E-R1.',
   });
@@ -22,7 +22,7 @@ export function ChangelogPage() {
         aside={
           <Link
             to="/roadmap"
-            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-[#43D9B5]/45"
+            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45"
           >
             <span>View Full Roadmap</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -42,10 +42,10 @@ export function ChangelogPage() {
                       {entry.milestone}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                         isCurrent
-                          ? 'border border-[#60A5FA]/40 bg-[#60A5FA]/12 text-accent-cyan'
-                          : 'border border-[#43D9B5]/35 bg-[#43D9B5]/12 text-accent-emerald'
+                          ? 'border border-cloud/40 bg-cloud/12 text-accent-cyan'
+                          : 'border border-accent/35 bg-accent/12 text-accent-emerald'
                       }`}
                     >
                       {isCurrent ? (

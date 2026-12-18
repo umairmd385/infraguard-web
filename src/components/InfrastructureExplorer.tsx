@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, ShieldAlert, CheckCircle2, Globe, Lock, FolderGit2 } from 'lucide-react';
 import { INFRA_CATEGORIES } from '../data/infraguard';
 import { SectionHeader } from './ui/SectionHeader';
+import { usePortalMode } from '../context/usePortalMode';
 
 export function InfrastructureExplorer() {
+  const { isM10Preview } = usePortalMode();
   const [selectedId, setSelectedId] = useState<string>(INFRA_CATEGORIES[0].id);
   const selected = INFRA_CATEGORIES.find((c) => c.id === selectedId) ?? INFRA_CATEGORIES[0];
 
@@ -17,25 +19,22 @@ export function InfrastructureExplorer() {
   return (
     <section
       id="infrastructure-explorer"
-      className="scroll-mt-20 border-t py-18"
-      style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-subtle)' }}
+      className="scroll-mt-20 border-t border-rule bg-paper py-18"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="Planned Assessment Coverage"
-          eyebrowTone="cyan"
-          title="Explore your infrastructure"
-          description="Interactive concept — select an infrastructure layer to inspect its planned assessment scope, implementation approach, and required authorization boundary."
+          title="Target layers and required grants"
+          description="Select a layer to see planned checks, candidate tools, and when an explicit grant file is required."
         />
 
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
-          {/* Category Selector */}
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
+          {/* Ruled Layer Index */}
           <div
             role="tablist"
             aria-label="Infrastructure assessment categories"
-            className="grid gap-2 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1"
+            className="divide-y divide-rule border border-rule bg-paper-2 lg:col-span-5"
           >
-            {INFRA_CATEGORIES.map((cat) => {
+            {INFRA_CATEGORIES.map((cat, idx) => {
               const active = cat.id === selected.id;
               return (
                 <button
@@ -44,87 +43,105 @@ export function InfrastructureExplorer() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedId(cat.id)}
-                  className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
-                    active
-                      ? 'border-[#43D9B5] bg-[#43D9B5]/10 text-primary shadow-[0_0_20px_rgba(67,217,181,0.1)]'
-                      : 'surface-card text-secondary hover:border-[#354A66] hover:text-primary'
+                  className={`relative flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ${
+                    active ? 'bg-paper-3 text-primary' : 'text-secondary hover:bg-paper-3/60 hover:text-primary'
                   }`}
                 >
-                  <span className="font-display text-sm font-semibold">{cat.name}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="infra-tab-bar"
+                      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-y-0 left-0 w-0.5 bg-accent"
+                    />
+                  )}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="tabular-nums font-mono text-xs text-muted">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="truncate font-display text-sm font-semibold">{cat.name}</span>
+                  </div>
                   <span
-                    className={`rounded px-2 py-0.5 font-mono text-[10px] ${
-                      active
-                        ? 'bg-[#43D9B5]/20 font-semibold text-accent-emerald'
-                        : 'surface-alt text-muted'
+                    className={`tabular-nums shrink-0 text-xs font-medium ${
+                      active ? 'text-accent-emerald' : 'text-muted'
                     }`}
                   >
-                    {cat.milestone}
+                    {isM10Preview ? 'M10 active' : cat.milestone}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Detail Panel */}
+          {/* Specification Deck */}
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
                 key={selected.id}
                 role="tabpanel"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.16 }}
-                className="surface-card rounded-2xl p-6 sm:p-8"
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className="cut-panel p-6 sm:p-8"
               >
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/35 bg-blue-400/10 px-3 py-1 font-mono text-xs font-semibold text-accent-cyan">
-                    <Clock className="h-3.5 w-3.5" />
-                    {selected.milestone} · Planned
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      isM10Preview ? 'text-accent-emerald' : 'text-accent-cyan'
+                    }`}
+                  >
+                    {isM10Preview ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {isM10Preview
+                      ? `${selected.milestone} active in M10 Preview`
+                      : `${selected.milestone}, planned`}
                   </span>
-                  <span className="surface-alt inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs text-secondary">
-                    <AuthIcon className="h-3.5 w-3.5 text-accent-emerald" />
+                  <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
+                    <AuthIcon className="h-3.5 w-3.5 text-accent-emerald" aria-hidden="true" />
                     {selected.authTier}
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl font-bold text-primary">
+                <h3 className="mt-5 font-display text-2xl font-semibold text-primary">
                   {selected.name}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-secondary">{selected.summary}</p>
+                <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-secondary">
+                  {selected.summary}
+                </p>
 
                 <div className="mt-6">
-                  <div className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Planned Assessment Capabilities
+                  <div className="text-xs font-semibold text-muted">
+                    {isM10Preview ? 'Assessment capabilities' : 'Planned assessment capabilities'}
                   </div>
-                  <div className="mt-3 space-y-2.5">
+                  <ul className="mt-3 divide-y divide-rule border-y border-rule">
                     {selected.capabilities.map((cap) => (
-                      <div
-                        key={cap}
-                        className="surface-alt flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm text-primary"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                      <li key={cap} className="flex items-start gap-2.5 py-2.5 text-sm text-primary">
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan"
+                          aria-hidden="true"
+                        />
                         <span>{cap}</span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                <div className="surface-alt mt-6 rounded-xl p-4">
-                  <div className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Implementation Approach
-                  </div>
+                <div className="surface-alt mt-6 p-4">
+                  <div className="text-xs font-semibold text-muted">Implementation approach</div>
                   <p className="mt-1.5 text-xs leading-relaxed text-secondary">
                     {selected.approach}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-accent-amber">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <div className="mt-5 flex items-start gap-2.5 border-l-2 border-warn bg-warn/10 px-4 py-3 text-xs text-accent-amber">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
-                    Not currently available in this build. Requires milestone implementation and
-                    independent qualification. Discovering external assets never grants internal or
-                    repository access.
+                    {isM10Preview
+                      ? 'Preview state only: live M1-E-R1 builds do not execute network or cloud assessments yet. Discovering external assets never grants internal or repository access.'
+                      : 'Not currently available in this build. Requires milestone implementation and independent qualification. Discovering external assets never grants internal or repository access.'}
                   </span>
                 </div>
               </motion.div>

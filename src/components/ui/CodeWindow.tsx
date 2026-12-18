@@ -22,20 +22,20 @@ export function YamlCodeBlock({ yaml, keyPrefix = 'yaml' }: YamlCodeBlockProps) 
 
         return (
           <div key={`${keyPrefix}-${idx}`} className="flex gap-4">
-            <span className="tabular-nums w-5 shrink-0 select-none text-right text-[11px] text-[#788CA6]">
+            <span className="tabular-nums w-5 shrink-0 select-none text-right text-xs text-code-lineno">
               {idx + 1}
             </span>
             <span className="whitespace-pre">
               {colonIdx > 0 ? (
                 <>
-                  <span className="text-[#79B8FF]">{codePart.slice(0, colonIdx)}</span>
-                  <span className="text-[#92A5BF]">:</span>
-                  <span className="text-[#E5EDF8]">{codePart.slice(colonIdx + 1)}</span>
+                  <span className="text-terminal-cloud">{codePart.slice(0, colonIdx)}</span>
+                  <span className="text-terminal-muted">:</span>
+                  <span className="text-terminal-ink">{codePart.slice(colonIdx + 1)}</span>
                 </>
               ) : (
-                <span className="text-[#43D9B5]">{codePart}</span>
+                <span className="text-terminal-accent">{codePart}</span>
               )}
-              {commentPart && <span className="italic text-[#92A5BF]">{commentPart}</span>}
+              {commentPart && <span className="italic text-terminal-muted">{commentPart}</span>}
             </span>
           </div>
         );
@@ -56,13 +56,12 @@ interface CodeWindowProps {
   className?: string;
 }
 
-/** Consistent dark terminal/IDE container across light and dark page themes. */
+/** Consistent dark terminal container across light and dark page themes. */
 export function CodeWindow({
   title,
   badge,
   copyText,
   copyLabel = 'Copy',
-  showTrafficLights = false,
   headerRight,
   footer,
   children,
@@ -70,19 +69,12 @@ export function CodeWindow({
 }: CodeWindowProps) {
   return (
     <div
-      className={`code-surface flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl shadow-xl ${className}`}
+      className={`code-surface flex min-w-0 flex-col justify-between overflow-hidden rounded-card shadow-card ${className}`}
     >
       <div>
         <div className="code-header flex flex-wrap items-center justify-between gap-2 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
-            {showTrafficLights && (
-              <div className="mr-1 flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#26364B]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#26364B]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#26364B]" />
-              </div>
-            )}
-            <div className="truncate font-mono text-xs text-[#E5EDF8]">{title}</div>
+            <div className="truncate font-mono text-xs text-terminal-ink">{title}</div>
           </div>
 
           <div className="flex items-center gap-2">

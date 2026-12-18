@@ -10,7 +10,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function DownloadsPage() {
   usePageMeta({
-    title: 'Downloads & Provenance — InfraGuard',
+    title: 'Downloads & Provenance: InfraGuard',
     description:
       'Download the verified M1-A Linux amd64 pre-release binary snapshot, inspect SHA-256 digests, build M1-E-R1 from source, and verify ADR-0012 trusted directory setup.',
   });
@@ -39,28 +39,28 @@ make build
           <div className="code-surface flex items-center gap-4 rounded-2xl p-4">
             <BrandLogo className="h-14 w-14 shrink-0" />
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#9FB0C7]">
+              <div className="text-xs font-semibold text-terminal-muted">
                 Brand Assets
               </div>
-              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-xs">
                 <a
                   href="/brand/infraguard-mark.svg"
                   download
-                  className="rounded-md border border-[#26364B] bg-[#111C2D] px-2 py-1 text-[#9FB0C7] transition-colors hover:border-[#43D9B5]/50 hover:text-[#43D9B5]"
+                  className="rounded-md border border-rule-code bg-terminal-surface px-2 py-1 text-terminal-muted transition-colors hover:border-accent/50 hover:text-terminal-accent"
                 >
                   mark.svg
                 </a>
                 <a
                   href="/brand/infraguard-lockup.svg"
                   download
-                  className="rounded-md border border-[#26364B] bg-[#111C2D] px-2 py-1 text-[#9FB0C7] transition-colors hover:border-[#43D9B5]/50 hover:text-[#43D9B5]"
+                  className="rounded-md border border-rule-code bg-terminal-surface px-2 py-1 text-terminal-muted transition-colors hover:border-accent/50 hover:text-terminal-accent"
                 >
                   lockup.svg
                 </a>
                 <a
                   href="/brand/infraguard-logo.png"
                   download
-                  className="rounded-md border border-[#26364B] bg-[#111C2D] px-2 py-1 text-[#9FB0C7] transition-colors hover:border-[#43D9B5]/50 hover:text-[#43D9B5]"
+                  className="rounded-md border border-rule-code bg-terminal-surface px-2 py-1 text-terminal-muted transition-colors hover:border-accent/50 hover:text-terminal-accent"
                 >
                   emblem.png
                 </a>
@@ -76,13 +76,14 @@ make build
           animate={{ opacity: 1, y: 0 }}
           className="space-y-4"
         >
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-accent-amber">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-xs leading-relaxed text-accent-amber">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               <strong>Pre-Release Status ({PRODUCT_STATUS.currentMilestone}):</strong>{' '}
               {PRODUCT_STATUS.productionReady ? 'Production-ready.' : 'Not production-ready.'} The
-              bundled binary is an unsigned <strong>M1-A</strong> snapshot (`version`, `validate`,
-              `doctor`, `help`). Build from source for <strong>M1-B</strong> (`plan`) and{' '}
+              bundled binary is an unsigned <strong>M1-A</strong> snapshot (<code>version</code>,{' '}
+              <code>validate</code>, <code>doctor</code>, <code>help</code>). Build from source for{' '}
+              <strong>M1-B</strong> (<code>plan</code>) and{' '}
               <strong>{PRODUCT_STATUS.currentMilestone}</strong> ({PRODUCT_STATUS.libraryQualificationStatus}).
             </span>
           </div>
@@ -105,7 +106,7 @@ make build
             <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-[#43D9B5]/15 font-mono text-xs font-bold text-accent-emerald">
+                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-bold text-accent-emerald">
                     01
                   </span>
                   <h3 className="font-display text-lg font-semibold text-primary">
@@ -122,7 +123,7 @@ make build
               </div>
 
               <CodeWindow className="mt-4" title="Host probe" copyText={doctorCmd}>
-                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-[#43D9B5]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-terminal-accent">
                   <code>{doctorCmd}</code>
                 </pre>
               </CodeWindow>
@@ -131,7 +132,7 @@ make build
             <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-[#60A5FA]/15 font-mono text-xs font-bold text-accent-cyan">
+                  <span className="tabular-nums flex h-7 w-7 items-center justify-center rounded-lg bg-cloud/15 font-mono text-xs font-bold text-accent-cyan">
                     02
                   </span>
                   <h3 className="font-display text-lg font-semibold text-primary">
@@ -147,7 +148,7 @@ make build
               </div>
 
               <CodeWindow className="mt-4" title="Trusted path setup" copyText={trustedDirCmd}>
-                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-[#79B8FF]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs text-terminal-cloud">
                   <code>{trustedDirCmd}</code>
                 </pre>
               </CodeWindow>
@@ -160,7 +161,7 @@ make build
           <div className="surface-card flex min-w-0 flex-col justify-between rounded-2xl p-6 lg:col-span-5">
             <div>
               <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-accent-cyan" />
+                <Terminal className="h-4 w-4 text-accent-cyan" aria-hidden="true" />
                 <h2 className="font-display text-xl font-bold text-primary">Build from Source</h2>
               </div>
               <p className="mt-2 text-xs text-secondary">
@@ -170,12 +171,12 @@ make build
               </p>
 
               <CodeWindow className="mt-4" title="Source build" copyText={buildFromSourceCmd}>
-                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E5EDF8]">
+                <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-terminal-ink">
                   <code>{buildFromSourceCmd}</code>
                 </pre>
               </CodeWindow>
 
-              <div className="surface-alt mt-4 flex items-start gap-2 rounded-xl p-3 text-[11px] text-secondary">
+              <div className="surface-alt mt-4 flex items-start gap-2 rounded-xl p-3 text-xs text-secondary">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-amber" />
                 <span>
                   Known limitations: unsigned snapshot; Linux 5.6+ required; arm64 runtime

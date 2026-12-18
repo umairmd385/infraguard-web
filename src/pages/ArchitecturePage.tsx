@@ -9,7 +9,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ArchitecturePage() {
   usePageMeta({
-    title: 'Architecture Explorer — InfraGuard',
+    title: 'Architecture Explorer: InfraGuard',
     description:
       'Explore InfraGuard trust boundaries (B7, B1, B5), authorization snapshots, M1-E-R1 storage and audit libraries, openat2 path traversal, and cloud metadata denylists.',
   });
@@ -23,8 +23,8 @@ export function ArchitecturePage() {
         title="Security-First Architecture Explorer"
         description={
           <>
-            The trust boundary lives in InfraGuard&apos;s authorization, audit, and storage layers—not
-            in any single check. Inspect implemented components versus planned execution layers
+            The trust boundary lives in InfraGuard&apos;s authorization, audit, and storage layers,
+            not in any single check. Inspect implemented components versus planned execution layers
             below.
           </>
         }
@@ -32,19 +32,19 @@ export function ArchitecturePage() {
           <div className="flex flex-wrap gap-2">
             <a
               href="#architecture"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
               Architecture Explorer
             </a>
             <a
               href="#path-walk"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
               openat2 Walk
             </a>
             <a
               href="#cloud-denylist"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
               IMDS Denylist
             </a>
@@ -56,8 +56,7 @@ export function ArchitecturePage() {
 
       <section
         id="path-walk"
-        className="scroll-mt-20 border-t py-18"
-        style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-subtle)' }}
+        className="scroll-mt-20 border-t border-rule bg-paper-3 py-18"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <TrustedPathDiagram />
@@ -66,15 +65,12 @@ export function ArchitecturePage() {
 
       <section
         id="cloud-denylist"
-        className="scroll-mt-20 border-t py-18"
-        style={{ borderColor: 'var(--border-subtle)' }}
+        className="scroll-mt-20 border-t border-rule py-18"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
-            eyebrow="internal/netaddr · ADR-0010"
-            eyebrowTone="cyan"
-            title="Unconditional Cloud Metadata & Transition Denylist"
-            description="Address classification runs with 100% unit test coverage and zero net package imports—blocking SSRF resolver targets before any socket code exists."
+            title="Unconditional Cloud Metadata and Transition Denylist"
+            description="Address classification runs with 100% unit test coverage and zero net package imports, blocking SSRF resolver targets before any socket code exists."
           />
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
@@ -83,7 +79,7 @@ export function ArchitecturePage() {
                 <h3 className="font-display text-lg font-bold text-primary">
                   Denylisted Metadata Endpoints
                 </h3>
-                <span className="font-mono text-xs text-accent-rose">Always Blocked (Exit 2)</span>
+                <span className="text-xs font-medium text-accent-rose">Always blocked (Exit 2)</span>
               </div>
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 {BLOCKED_CLOUD_ENDPOINTS.map((ip) => (
@@ -120,17 +116,14 @@ export function ArchitecturePage() {
                 </div>
               </div>
 
-              <div
-                className="mt-6 flex items-center justify-between border-t pt-4"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
-                <span className="font-mono text-xs text-muted">Next</span>
+              <div className="mt-6 flex items-center justify-between border-t border-rule pt-4">
+                <span className="text-xs text-muted">Next</span>
                 <Link
                   to="/security"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-emerald hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-emerald hover:underline"
                 >
-                  <span>Security &amp; Threat Model</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span>Security and Threat Model</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

@@ -141,17 +141,14 @@ export function TrustedPathDiagram() {
 
   return (
     <div className="surface-card rounded-2xl p-6 sm:p-8">
-      <div
-        className="flex flex-col justify-between gap-4 border-b pb-6 lg:flex-row lg:items-center"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
+      <div className="flex flex-col justify-between gap-4 border-b border-rule pb-6 lg:flex-row lg:items-center">
         <div>
-          <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-accent-cyan">
-            <FolderLock className="h-3.5 w-3.5" />
-            <span>ADR-0012 · Kernel-Locked Path Walk</span>
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-accent-cyan">
+            <FolderLock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>ADR-0012 kernel-locked path walk</span>
           </div>
           <h3 className="mt-2 font-display text-2xl font-bold text-primary">
-            TOCTOU-Resistant <code className="text-accent-emerald">openat2</code> Directory Chain
+            TOCTOU-resistant <code className="text-accent-emerald">openat2</code> directory chain
           </h3>
           <p className="mt-1.5 max-w-2xl text-sm text-secondary">
             Unlike tools that call <code className="text-primary">os.ReadFile</code>, InfraGuard
@@ -171,11 +168,11 @@ export function TrustedPathDiagram() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setScenario(key)}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-all ${
+                className={`rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                   selected
                     ? key === 'trusted'
-                      ? 'border-[#43D9B5] bg-[#43D9B5]/15 font-semibold text-accent-emerald'
-                      : 'border-rose-500 bg-rose-500/15 font-semibold text-accent-rose'
+                      ? 'border-accent bg-accent/15 font-semibold text-accent-emerald'
+                      : 'border-danger bg-danger/15 font-semibold text-accent-rose'
                     : 'surface-alt text-secondary hover:text-primary'
                 }`}
               >
@@ -200,17 +197,16 @@ export function TrustedPathDiagram() {
               transition={{ delay: idx * 0.05, duration: 0.22 }}
               className={`relative flex flex-col justify-between rounded-xl border p-4 ${
                 isPass
-                  ? 'border-[#43D9B5]/35 bg-[#43D9B5]/[0.06]'
+                  ? 'border-accent/35 bg-accent/5'
                   : isFail
-                    ? 'border-rose-500/55 bg-rose-500/[0.08] shadow-[0_0_24px_rgba(244,63,94,0.14)]'
+                    ? 'border-danger/55 bg-danger/10'
                     : 'surface-alt opacity-60'
               }`}
             >
               {hasNext && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border bg-[var(--bg-surface)] text-muted lg:flex"
-                  style={{ borderColor: 'var(--border-strong)' }}
+                  className="pointer-events-none absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border border-rule-2 bg-paper-2 text-muted lg:flex"
                 >
                   <ArrowRight className="h-3 w-3" />
                 </div>
@@ -218,15 +214,15 @@ export function TrustedPathDiagram() {
 
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="tabular-nums font-mono text-[10px] uppercase tracking-wider text-muted">
+                  <span className="tabular-nums text-xs text-muted">
                     Hop {idx}
                   </span>
                   {isPass ? (
-                    <CheckCircle2 className="h-4 w-4 text-accent-emerald" />
+                    <CheckCircle2 className="h-4 w-4 text-accent-emerald" aria-hidden="true" />
                   ) : isFail ? (
-                    <ShieldAlert className="h-4 w-4 text-accent-rose" />
+                    <ShieldAlert className="h-4 w-4 text-accent-rose" aria-hidden="true" />
                   ) : (
-                    <FileWarning className="h-4 w-4 text-muted" />
+                    <FileWarning className="h-4 w-4 text-muted" aria-hidden="true" />
                   )}
                 </div>
                 <div
@@ -235,18 +231,17 @@ export function TrustedPathDiagram() {
                 >
                   {hop.name}
                 </div>
-                <div className="mt-1 flex items-center gap-2 font-mono text-[11px] text-secondary">
+                <div className="mt-1 flex items-center gap-2 font-mono text-xs text-secondary">
                   <span>mode:{hop.mode}</span>
-                  <span>·</span>
                   <span>uid:{hop.owner}</span>
                 </div>
               </div>
               <div
-                className={`mt-3 rounded-md px-2 py-1 font-mono text-[11px] leading-snug ${
+                className={`mt-3 rounded-md px-2 py-1 font-mono text-xs leading-snug ${
                   isPass
-                    ? 'bg-[#43D9B5]/15 text-accent-emerald'
+                    ? 'bg-accent/15 text-accent-emerald'
                     : isFail
-                      ? 'bg-rose-500/15 text-accent-rose'
+                      ? 'bg-danger/15 text-accent-rose'
                       : 'surface-alt text-muted'
                 }`}
               >
@@ -260,19 +255,19 @@ export function TrustedPathDiagram() {
       <div
         className={`mt-5 flex flex-col justify-between gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center ${
           active.exitCode === 0
-            ? 'border-[#43D9B5]/30 bg-[#43D9B5]/10 text-accent-emerald'
-            : 'border-rose-500/30 bg-rose-500/10 text-accent-rose'
+            ? 'border-accent/30 bg-accent/10 text-accent-emerald'
+            : 'border-danger/30 bg-danger/10 text-accent-rose'
         }`}
       >
         <div className="flex items-center gap-2.5 text-sm">
           {active.exitCode === 0 ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
           <span className="text-primary">{active.summary}</span>
         </div>
-        <span className="shrink-0 rounded-md bg-[#080E18] px-2.5 py-1 font-mono text-xs font-semibold text-[#E5EDF8]">
+        <span className="shrink-0 rounded-md bg-terminal-canvas px-2.5 py-1 font-mono text-xs font-semibold text-terminal-ink">
           {active.errName}
         </span>
       </div>

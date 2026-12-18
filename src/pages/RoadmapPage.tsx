@@ -34,7 +34,7 @@ export function RoadmapPage() {
   const completionPct = isM10Preview ? 100 : 38;
 
   usePageMeta({
-    title: 'Roadmap & Qualification — InfraGuard',
+    title: 'Roadmap and Qualification: InfraGuard',
     description:
       'InfraGuard gated development roadmap (M0–M10), M1-E-R1 qualification status, and M1-A package coverage, fuzz, and dependency audit evidence.',
   });
@@ -57,19 +57,19 @@ export function RoadmapPage() {
           <div className="flex flex-wrap gap-2">
             <a
               href="#roadmap"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
-              Milestones (M0–M10)
+              Milestones (M0-M10)
             </a>
             <a
               href="#coverage"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
               M1-A Evidence
             </a>
             <a
               href="#supply-chain"
-              className="surface-card rounded-xl px-3.5 py-2 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
               Import Audit
             </a>
@@ -88,30 +88,30 @@ export function RoadmapPage() {
             rightSlot={
               <Link
                 to="/downloads"
-                className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all"
+                className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>View Artifact Status</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             }
           />
 
-          <div className="mt-6 rounded-2xl border p-4" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <div className="surface-card mt-6 rounded-2xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-primary">
                 {isM10Preview
-                  ? 'Roadmap Gate Completion (M10 Preview: All M0–M10 Gates Verified)'
-                  : 'Accepted Foundation Progress (M0, M1-A, M1-B Accepted · M1-E-R1 In Qualification)'}
+                  ? 'Roadmap Gate Completion (M10 Preview: All M0-M10 Gates Verified)'
+                  : 'Accepted Foundation Progress (M0, M1-A, M1-B Accepted; M1-E-R1 In Qualification)'}
               </span>
-              <span className="tabular-nums font-bold text-accent-emerald">{completionPct}%</span>
+              <span className="tabular-nums font-mono font-bold text-accent-emerald">{completionPct}%</span>
             </div>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-500/20">
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-paper-3">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${completionPct}%` }}
                 transition={{ duration: 0.55, ease: 'easeOut' }}
-                className="h-full rounded-full bg-gradient-to-r from-[#43D9B5] to-[#79B8FF]"
+                className="h-full rounded-full bg-accent"
               />
             </div>
           </div>
@@ -122,11 +122,11 @@ export function RoadmapPage() {
               return (
                 <div
                   key={m.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5 ${
+                  className={`flex flex-col justify-between rounded-2xl border p-5 ${
                     resolvedStatus === 'current'
-                      ? 'border-[#60A5FA]/55 bg-[#60A5FA]/[0.08]'
+                      ? 'border-cloud/55 bg-cloud/10'
                       : resolvedStatus === 'accepted'
-                        ? 'border-[#43D9B5]/40 bg-[#43D9B5]/[0.06]'
+                        ? 'border-accent/40 bg-accent/5'
                         : 'surface-card'
                   }`}
                 >
@@ -134,15 +134,15 @@ export function RoadmapPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           resolvedStatus === 'current'
-                            ? 'bg-[#60A5FA]/20 text-accent-cyan'
+                            ? 'bg-cloud/20 text-accent-cyan'
                             : resolvedStatus === 'accepted'
-                              ? 'bg-[#43D9B5]/20 text-accent-emerald'
+                              ? 'bg-accent/20 text-accent-emerald'
                               : 'surface-alt text-muted'
                         }`}
                       >
-                        {isM10Preview ? 'M10 Active (Preview)' : m.statusLabel}
+                        {isM10Preview ? 'M10 active (preview)' : m.statusLabel}
                       </span>
                     </div>
                     <h3 className="mt-3 font-display text-base font-semibold text-primary">
@@ -155,7 +155,7 @@ export function RoadmapPage() {
                     {m.deliverables.map((d) => (
                       <span
                         key={d}
-                        className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-secondary"
+                        className="surface-alt rounded px-2 py-0.5 text-xs text-secondary"
                       >
                         {d}
                       </span>
@@ -167,37 +167,34 @@ export function RoadmapPage() {
           </div>
 
           {isM10Preview && (
-            <div className="surface-card mt-8 rounded-2xl border-[#79B8FF]/35 p-6">
+            <div className="surface-card mt-8 rounded-2xl border-cloud/35 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-cyan">
-                    M6 Run-to-Run State Diff (Non-Report CLI Telemetry)
-                  </div>
-                  <h3 className="mt-1 font-display text-lg font-bold text-primary">
-                    {M6_STATE_DIFF_EXAMPLES[0].label}
+                  <h3 className="font-display text-lg font-bold text-primary">
+                    M6 Run-to-Run State Diff: {M6_STATE_DIFF_EXAMPLES[0].label}
                   </h3>
                 </div>
-                <span className="rounded-full border border-[#43D9B5]/35 bg-[#43D9B5]/12 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
+                <span className="rounded-full border border-accent/35 bg-accent/12 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
                   {M6_STATE_DIFF_EXAMPLES[0].conclusiveRatio}
                 </span>
               </div>
               <p className="mt-2 font-mono text-xs text-secondary">
-                {M6_STATE_DIFF_EXAMPLES[0].ledgerStatus} · Exit {M6_STATE_DIFF_EXAMPLES[0].exitCode}
+                {M6_STATE_DIFF_EXAMPLES[0].ledgerStatus} (Exit {M6_STATE_DIFF_EXAMPLES[0].exitCode})
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {M6_STATE_DIFF_EXAMPLES[0].deltas.map((delta) => (
                   <div key={delta.surface} className="surface-alt rounded-xl p-4">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                      <span className="font-semibold text-primary">{delta.surface}</span>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-mono font-semibold text-primary">{delta.surface}</span>
                       <span
                         className={
                           delta.tone === 'rose'
-                            ? 'text-accent-rose'
+                            ? 'font-medium text-accent-rose'
                             : delta.tone === 'emerald'
-                              ? 'text-accent-emerald'
+                              ? 'font-medium text-accent-emerald'
                               : delta.tone === 'amber'
-                                ? 'text-accent-amber'
-                                : 'text-accent-cyan'
+                                ? 'font-medium text-accent-amber'
+                                : 'font-medium text-accent-cyan'
                         }
                       >
                         {delta.change}
@@ -309,9 +306,9 @@ export function RoadmapPage() {
                     role="tab"
                     aria-selected={pkgFilter === tab.id}
                     onClick={() => setPkgFilter(tab.id)}
-                    className={`rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
+                    className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${
                       pkgFilter === tab.id
-                        ? 'bg-[#43D9B5] font-semibold text-[#06131C]'
+                        ? 'bg-accent font-semibold text-accent-ink'
                         : 'text-secondary hover:text-primary'
                     }`}
                   >
@@ -335,13 +332,13 @@ export function RoadmapPage() {
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <FileCode2 className="h-4 w-4 text-accent-emerald" />
+                      <FileCode2 className="h-4 w-4 text-accent-emerald" aria-hidden="true" />
                       <span className="font-mono text-xs font-semibold text-primary">
                         {pkg.path}
                       </span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <span className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-muted">
+                      <span className="surface-alt rounded px-2 py-0.5 text-xs text-muted">
                         net: {pkg.networkAccess}
                       </span>
                       <span className="tabular-nums font-mono text-xs font-bold text-accent-emerald">
@@ -350,13 +347,13 @@ export function RoadmapPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-500/20">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper-3">
                     <motion.div
                       initial={{ width: 0 }}
                       whileInView={{ width: `${pkg.coverage}%` }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.65, delay: 0.05 + idx * 0.03, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#43D9B5] to-[#60A5FA]"
+                      className="h-full rounded-full bg-accent"
                     />
                   </div>
 
@@ -369,7 +366,7 @@ export function RoadmapPage() {
                   {pkg.controls.map((c) => (
                     <span
                       key={c}
-                      className="surface-alt rounded px-2 py-0.5 font-mono text-[10px] text-secondary"
+                      className="surface-alt rounded px-2 py-0.5 text-xs text-secondary"
                     >
                       {c}
                     </span>
@@ -385,16 +382,14 @@ export function RoadmapPage() {
       <section id="supply-chain" className="scroll-mt-20 py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
-            eyebrow="Supply Chain & Import Isolation"
-            eyebrowTone="cyan"
-            title="Minimal Dependencies, Zero Ambient Network Capability"
+            title="Minimal dependencies, zero ambient network capability"
             description="An automated binary audit verifies that banned stdlib packages are never linked into the compiled binary."
           />
 
           <div className="mt-8 grid gap-6 lg:grid-cols-12">
             <div className="surface-card rounded-2xl p-6 lg:col-span-7">
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-emerald">
-                <PackageCheck className="h-4 w-4" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-accent-emerald">
+                <PackageCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Audited Direct Dependencies (3)</span>
               </div>
               <div className="mt-4 space-y-3">
@@ -411,18 +406,18 @@ export function RoadmapPage() {
             </div>
 
             <div className="surface-card rounded-2xl p-6 lg:col-span-5">
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-rose">
-                <Ban className="h-4 w-4" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-accent-rose">
+                <Ban className="h-4 w-4" aria-hidden="true" />
                 <span>Banned Binary Imports (M1-A)</span>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2.5">
                 {BANNED_IMPORTS.map((mod) => (
                   <div
                     key={mod}
-                    className="surface-alt flex items-center justify-between rounded-xl px-3.5 py-2.5 font-mono text-xs"
+                    className="surface-alt flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs"
                   >
-                    <span className="text-primary">{mod}</span>
-                    <span className="text-[10px] font-semibold uppercase text-accent-rose">
+                    <code className="text-primary">{mod}</code>
+                    <span className="text-xs font-semibold text-accent-rose">
                       Absent
                     </span>
                   </div>

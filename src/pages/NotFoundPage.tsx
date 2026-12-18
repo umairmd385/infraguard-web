@@ -4,13 +4,13 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function NotFoundPage() {
   usePageMeta({
-    title: 'Page not found — InfraGuard',
+    title: 'Page not found: InfraGuard',
     description: 'The page you requested does not exist.',
   });
 
   return (
     <div className="bg-security-grid flex min-h-[65vh] flex-col items-center justify-center px-4 text-center">
-      <p className="font-mono text-sm font-semibold text-accent-cyan">404 · ROUTE NOT FOUND</p>
+      <p className="font-mono text-sm font-semibold text-accent-cyan">404</p>
       <h1 className="mt-3 font-display text-3xl font-bold text-primary sm:text-4xl">
         Page not found
       </h1>
@@ -37,7 +37,7 @@ export function NotFoundPage() {
           <Link
             key={item.to}
             to={item.to}
-            className="surface-card rounded-xl px-4 py-2 text-xs font-medium text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+            className="surface-card rounded-xl px-4 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
           >
             {item.label}
           </Link>

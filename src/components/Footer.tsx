@@ -7,33 +7,26 @@ import { usePortalMode } from '../context/usePortalMode';
 export function Footer() {
   const { isM10Preview } = usePortalMode();
   return (
-    <footer
-      className="border-t transition-colors duration-200"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-      }}
-    >
+    <footer className="border-t border-rule bg-paper-2 transition-colors">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="min-w-0 md:col-span-4">
             <div className="flex items-center gap-2.5">
               <BrandLogo className="h-8 w-8" />
               <span className="font-display text-lg font-bold text-primary">InfraGuard</span>
-              <span className="surface-alt rounded px-2 py-0.5 font-mono text-[11px] text-accent-emerald">
+              <span className="surface-alt rounded px-2 py-0.5 font-mono text-xs text-accent-emerald">
                 {isM10Preview ? 'M10 Preview' : RELEASE_META.currentMilestone}
               </span>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-secondary">
-              A security-first, Apache-2.0 infrastructure assessment framework written in Go.
-              Current capabilities implement strict YAML validation, explicit authorization grants,
-              offline planning (<code className="text-primary">validate</code>,{' '}
-              <code className="text-primary">plan</code>,{' '}
-              <code className="text-primary">doctor</code>), and storage/audit libraries awaiting
-              final qualification.
+              Go infrastructure security tool under Apache-2.0. Current builds verify host
+              syscalls, validate strict YAML configs, and compute offline plans using{' '}
+              <code className="text-primary">validate</code>,{' '}
+              <code className="text-primary">plan</code>, and{' '}
+              <code className="text-primary">doctor</code>.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-1.5 text-xs text-accent-amber">
-              <Lock className="h-3.5 w-3.5 shrink-0" />
+            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-warn/25 bg-warn/10 px-3 py-1.5 text-xs text-accent-amber">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
                 A valid configuration is not an authorization, and exit 0 never proves a system is
                 secure.
@@ -42,7 +35,7 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">Product</h3>
+            <h3 className="text-sm font-semibold text-primary">Product</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-secondary">
               <li>
                 <Link to="/" className="transition-colors hover:text-accent-emerald">
@@ -73,7 +66,7 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
+            <h3 className="text-sm font-semibold text-primary">
               Architecture &amp; Docs
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-secondary">
@@ -106,7 +99,7 @@ export function Footer() {
           </div>
 
           <div className="min-w-0 md:col-span-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
+            <h3 className="text-sm font-semibold text-primary">
               Artifacts
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-secondary">
@@ -161,15 +154,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div
-          className="mt-10 flex flex-col items-start justify-between gap-4 border-t pt-6 text-xs text-muted sm:flex-row sm:items-center"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-rule pt-6 text-xs text-muted sm:flex-row sm:items-center">
           <p>
-            Licensed under {RELEASE_META.license} · Go {RELEASE_META.goVersion} ·{' '}
+            Licensed under {RELEASE_META.license}, Go {RELEASE_META.goVersion},{' '}
             {isM10Preview
-              ? 'Viewing M10 Complete Preview (simulated target capabilities).'
-              : 'Pre-release (no network assessment implemented).'}
+              ? 'viewing M10 Complete Preview (simulated target capabilities).'
+              : 'pre-release (no network assessment implemented).'}
           </p>
           <p>Linux 5.6+ (openat2 + renameat2)</p>
         </div>

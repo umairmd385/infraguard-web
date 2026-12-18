@@ -192,14 +192,14 @@ export function ConfigBuilderPanel() {
 
   const getInputClass = (hasError: boolean) =>
     `mt-1.5 w-full rounded-xl px-3 py-2 font-mono text-xs surface-alt text-primary focus:outline-none ${
-      hasError ? 'border-rose-500/70 focus:border-rose-500' : 'focus:border-[#43D9B5]'
+      hasError ? 'border-danger/70 focus:border-danger' : 'focus:border-accent'
     }`;
 
   return (
     <section id="config-builder" className="scroll-mt-20 py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-[#60A5FA]/35 bg-[#60A5FA]/10 px-4 py-3 text-xs leading-relaxed text-primary">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+        <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-cloud/35 bg-cloud/10 px-4 py-3 text-xs leading-relaxed text-primary">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" aria-hidden="true" />
           <span>
             <strong>Client-Side Educational Playground:</strong> Generates illustrative YAML v1
             configurations locally in your browser with zero network requests or target scanning.
@@ -223,38 +223,38 @@ export function ConfigBuilderPanel() {
             <button
               type="button"
               onClick={() => applyPreset('baseline')}
-              className="surface-card inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs text-secondary transition-colors hover:border-[#43D9B5]/45 hover:text-primary"
+              className="surface-card inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>Public Baseline</span>
             </button>
             <button
               type="button"
               onClick={() => applyPreset('resolver')}
-              className="surface-card rounded-lg px-3 py-1.5 font-mono text-xs text-secondary transition-colors hover:border-[#60A5FA]/45 hover:text-primary"
+              className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:border-cloud/45 hover:text-primary"
             >
               Local Resolver
             </button>
             <button
               type="button"
               onClick={() => applyPreset('imds')}
-              className="surface-card inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-mono text-xs text-accent-rose transition-colors hover:border-rose-500/50"
+              className="surface-card inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-rose transition-colors hover:border-danger/50"
             >
-              <ShieldAlert className="h-3 w-3" />
+              <ShieldAlert className="h-3 w-3" aria-hidden="true" />
               <span>Test: IMDS SSRF</span>
             </button>
             <button
               type="button"
               onClick={() => applyPreset('dot853')}
-              className="surface-card inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-mono text-xs text-accent-rose transition-colors hover:border-rose-500/50"
+              className="surface-card inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-rose transition-colors hover:border-danger/50"
             >
-              <ShieldAlert className="h-3 w-3" />
+              <ShieldAlert className="h-3 w-3" aria-hidden="true" />
               <span>Test: Port 853 (DoT)</span>
             </button>
             <button
               type="button"
               onClick={() => applyPreset('private')}
-              className="surface-card rounded-lg px-3 py-1.5 font-mono text-xs text-accent-amber transition-colors hover:border-amber-400/50"
+              className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-amber transition-colors hover:border-warn/50"
             >
               Private (Missing Grant)
             </button>
@@ -263,14 +263,14 @@ export function ConfigBuilderPanel() {
                 <button
                   type="button"
                   onClick={() => applyPreset('m7-aws')}
-                  className="surface-card rounded-lg px-3 py-1.5 font-mono text-xs text-accent-cyan transition-colors hover:border-[#79B8FF]/50"
+                  className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-cyan transition-colors hover:border-cloud/50"
                 >
                   M7 AWS Read-Only
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset('m8-k8s')}
-                  className="surface-card rounded-lg px-3 py-1.5 font-mono text-xs text-accent-emerald transition-colors hover:border-[#43D9B5]/50"
+                  className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-emerald transition-colors hover:border-accent/50"
                 >
                   M8 Kubernetes Cluster
                 </button>
@@ -452,7 +452,7 @@ export function ConfigBuilderPanel() {
 
             {(network === 'private' ||
               (isM10Preview && ['active', 'repository', 'internal'].includes(activity))) && (
-              <div className="grid gap-4 rounded-xl border border-amber-400/25 bg-amber-400/5 p-3.5 sm:grid-cols-2">
+              <div className="grid gap-4 rounded-xl border border-warn/25 bg-warn/5 p-3.5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor={`${baseId}-grants-file`}
@@ -502,9 +502,9 @@ export function ConfigBuilderPanel() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleModule(mod)}
-                      className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-all ${
+                      className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
                         active
-                          ? 'border-[#43D9B5] bg-[#43D9B5]/15 font-semibold text-accent-emerald'
+                          ? 'border-accent bg-accent/15 font-semibold text-accent-emerald'
                           : 'surface-alt text-secondary hover:text-primary'
                       }`}
                     >
@@ -514,7 +514,7 @@ export function ConfigBuilderPanel() {
                 })}
               </div>
               {errorFor('assessment.modules') && (
-                <p className="mt-1.5 font-mono text-[11px] text-accent-rose">
+                <p className="mt-1.5 font-mono text-xs text-accent-rose">
                   {errorFor('assessment.modules')?.message}
                 </p>
               )}
@@ -536,7 +536,7 @@ export function ConfigBuilderPanel() {
                 className={getInputClass(Boolean(errorFor('dns.resolver')))}
               />
               {errorFor('dns.resolver') && (
-                <p className="mt-1 font-mono text-[11px] text-accent-rose">
+                <p className="mt-1 font-mono text-xs text-accent-rose">
                   {errorFor('dns.resolver')?.message}
                 </p>
               )}
@@ -548,7 +548,7 @@ export function ConfigBuilderPanel() {
             className="lg:col-span-6"
             title={
               <span className="inline-flex items-center gap-2">
-                <FolderLock className="h-4 w-4 text-[#43D9B5]" />
+                <FolderLock className="h-4 w-4 text-terminal-accent" aria-hidden="true" />
                 <span>{projectName || 'infraguard'}.yaml</span>
               </span>
             }
@@ -558,9 +558,9 @@ export function ConfigBuilderPanel() {
               <button
                 type="button"
                 onClick={downloadGeneratedYaml}
-                className="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors"
+                className="btn-primary inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Export YAML</span>
               </button>
             }
@@ -570,16 +570,16 @@ export function ConfigBuilderPanel() {
                   {policyChecks.map((chk) => (
                     <span
                       key={chk.label}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] ${
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs ${
                         chk.ok
-                          ? 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-[#43D9B5]'
-                          : 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+                          ? 'border-accent/35 bg-accent/10 text-terminal-accent'
+                          : 'border-danger/40 bg-danger/15 text-terminal-danger'
                       }`}
                     >
                       {chk.ok ? (
-                        <CheckCircle2 className="h-3 w-3" />
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       ) : (
-                        <XCircle className="h-3 w-3" />
+                        <XCircle className="h-3 w-3" aria-hidden="true" />
                       )}
                       {chk.label}
                     </span>
@@ -587,17 +587,17 @@ export function ConfigBuilderPanel() {
                 </div>
 
                 {validationErrors.length === 0 ? (
-                  <div className="flex items-start gap-2.5 text-xs text-[#43D9B5]">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div className="flex items-start gap-2.5 text-xs text-terminal-accent">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <div>
                       <div className="font-semibold">
                         Passes illustrative browser pre-check (Exit 0 shape)
                       </div>
-                      <div className="mt-0.5 text-[#9FB0C7]">
-                        Save with <code className="text-[#E5EDF8]">chmod 600</code> inside a{' '}
-                        <code className="text-[#E5EDF8]">0700</code> directory and verify with{' '}
-                        <code className="text-[#43D9B5]">infraguard validate</code> &amp;{' '}
-                        <code className="text-[#60A5FA]">infraguard plan</code>.
+                      <div className="mt-0.5 text-terminal-muted">
+                        Save with <code className="text-terminal-ink">chmod 600</code> inside a{' '}
+                        <code className="text-terminal-ink">0700</code> directory and verify with{' '}
+                        <code className="text-terminal-accent">infraguard validate</code> and{' '}
+                        <code className="text-terminal-cloud">infraguard plan</code>.
                       </div>
                     </div>
                   </div>
@@ -606,11 +606,11 @@ export function ConfigBuilderPanel() {
                     {validationErrors.map((err) => (
                       <div
                         key={`${err.field}-${err.message}`}
-                        className="flex items-start gap-2 text-xs text-rose-300"
+                        className="flex items-start gap-2 text-xs text-terminal-danger"
                       >
-                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-terminal-danger" aria-hidden="true" />
                         <span>
-                          <code className="font-semibold text-rose-200">{err.field}</code>:{' '}
+                          <code className="font-semibold text-terminal-danger">{err.field}</code>:{' '}
                           {err.message} <span className="font-mono">(Exit {err.exitCode})</span>
                         </span>
                       </div>

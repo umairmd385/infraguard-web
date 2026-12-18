@@ -602,7 +602,7 @@ export const USE_CASES = [
     role: 'DevSecOps & Compliance Teams',
     scenario: 'Auditable coverage states & policy gates',
     benefit:
-      'Distinguish verified scope from unchecked targets—preventing partial or cancelled runs from reading as clean.',
+      'Separate confirmed findings from unchecked targets so partial or cancelled runs never read as clean.',
   },
 ] as const;
 
@@ -629,7 +629,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Can InfraGuard guarantee my infrastructure is secure?',
-    a: 'No. Results are bounded by declared scope, implemented modules, available evidence, and execution coverage. Exit 0 only means the command completed within policy—never that a system is secure.',
+    a: 'No. Results depend on declared scope, implemented modules, available evidence, and execution coverage. Exit 0 means a command finished within policy, not that a system is secure.',
   },
 ] as const;
 
@@ -705,7 +705,7 @@ assessment:
     stdout: [],
     stderr: ['authorization: a grant is required for this network'],
     explanation:
-      'Private network assessments require explicit authorization.grants_file and grant_id with a verified time window and approval document SHA-256—failing closed with Exit 3.',
+      'Private network assessments require explicit authorization.grants_file and grant_id with a verified time window and approval document SHA-256, failing closed with Exit 3.',
   },
   {
     id: 'cloud-metadata',
@@ -729,7 +729,7 @@ dns:
     stdout: [],
     stderr: ['dns.resolver: line 12: address is a blocked cloud endpoint'],
     explanation:
-      'Cloud metadata endpoints (AWS/GCP/Azure/Alibaba IMDS) are unconditionally denylisted—even as DNS resolvers—to eliminate SSRF vectors before any network code runs.',
+      'Cloud metadata endpoints (AWS/GCP/Azure/Alibaba IMDS) are unconditionally denylisted, even as DNS resolvers, to block SSRF vectors before network initialization.',
   },
   {
     id: 'hostile-env',
@@ -1012,7 +1012,7 @@ export const M6_STATE_DIFF_EXAMPLES = [
       {
         surface: 'DNSSEC / legacy.example.com',
         change: 'INCOMPLETE STATE PRESERVED',
-        detail: 'Resolver timeout preserved as inconclusive — never misclassified as resolved (S20)',
+        detail: 'Resolver timeout preserved as inconclusive and never misclassified as resolved (S20)',
         tone: 'cyan' as const,
       },
     ],

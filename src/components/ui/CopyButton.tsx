@@ -41,24 +41,24 @@ export function CopyButton({
 
   const baseClass =
     variant === 'code'
-      ? 'border-[#26364B] bg-[#111C2D] text-[#9FB0C7] hover:border-[#43D9B5]/60 hover:text-[#43D9B5]'
-      : 'surface-alt text-secondary hover:border-teal-400/50 hover:text-primary';
+      ? 'border-rule-code bg-terminal-surface text-terminal-muted hover:border-accent/60 hover:text-terminal-accent'
+      : 'surface-alt text-secondary hover:border-accent/50 hover:text-primary';
 
   return (
     <button
       type="button"
       onClick={handleCopy}
       aria-label={copied ? 'Copied to clipboard' : `${label} to clipboard`}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${baseClass} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${baseClass} ${className}`}
     >
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-[#43D9B5]" />
-          <span className="text-[#43D9B5]">Copied</span>
+          <Check className="h-3.5 w-3.5 text-terminal-accent" aria-hidden="true" />
+          <span className="text-terminal-accent">Copied</span>
         </>
       ) : (
         <>
-          <Copy className="h-3.5 w-3.5" />
+          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{label}</span>
         </>
       )}

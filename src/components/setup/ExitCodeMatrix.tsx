@@ -41,9 +41,9 @@ export function ExitCodeMatrix() {
               role="tab"
               aria-selected={filter === tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
                 filter === tab.id
-                  ? 'bg-[#43D9B5] font-semibold text-[#06131C]'
+                  ? 'bg-accent font-semibold text-accent-ink'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -56,17 +56,14 @@ export function ExitCodeMatrix() {
       <div tabIndex={0} className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr
-              className="border-b font-mono text-muted"
-              style={{ borderColor: 'var(--border-subtle)' }}
-            >
-              <th className="py-2 pr-3">Code</th>
-              <th className="py-2 pr-3">Status</th>
-              <th className="py-2 pr-3">Build</th>
-              <th className="py-2">Meaning</th>
+            <tr className="border-b border-rule text-muted">
+              <th className="py-2 pr-3 font-medium">Code</th>
+              <th className="py-2 pr-3 font-medium">Status</th>
+              <th className="py-2 pr-3 font-medium">Build</th>
+              <th className="py-2 font-medium">Meaning</th>
             </tr>
           </thead>
-          <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+          <tbody className="divide-y divide-rule">
             {filteredCodes.map((ec) => (
               <tr key={ec.code} className="align-top">
                 <td className="tabular-nums py-2.5 pr-3 font-mono font-bold text-primary">
@@ -75,9 +72,9 @@ export function ExitCodeMatrix() {
                 <td className="py-2.5 pr-3 font-medium text-primary">{ec.name}</td>
                 <td className="py-2.5 pr-3">
                   <span
-                    className={`inline-block rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                    className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium ${
                       ec.activeInM1A
-                        ? 'bg-[#43D9B5]/15 text-accent-emerald'
+                        ? 'bg-accent/15 text-accent-emerald'
                         : 'surface-alt text-muted'
                     }`}
                   >

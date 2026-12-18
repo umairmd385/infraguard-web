@@ -14,7 +14,7 @@ export function IntegrationsPage() {
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
 
   usePageMeta({
-    title: 'Candidate Integrations — InfraGuard',
+    title: 'Candidate Integrations: InfraGuard',
     description:
       'Planned evaluation candidates and native cloud/Kubernetes modules for InfraGuard. None are currently supported or guaranteed.',
   });
@@ -36,10 +36,10 @@ export function IntegrationsPage() {
         aside={
           <Link
             to="/architecture"
-            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-[#43D9B5]/45"
+            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45"
           >
             <span>Inspect Sandbox Boundary</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         }
       />
@@ -49,22 +49,22 @@ export function IntegrationsPage() {
           <div
             className={`mb-6 flex items-start gap-3 rounded-2xl border px-5 py-4 text-xs leading-relaxed ${
               isM10Preview
-                ? 'border-[#43D9B5]/35 bg-[#43D9B5]/10 text-accent-emerald'
-                : 'border-amber-400/35 bg-amber-400/10 text-accent-amber'
+                ? 'border-accent/35 bg-accent/10 text-accent-emerald'
+                : 'border-warn/35 bg-warn/10 text-accent-amber'
             }`}
           >
             {isM10Preview ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             )}
             <div>
               {isM10Preview ? (
                 <>
-                  <strong>M10 Roadmap Preview — Sandboxed &amp; Native Ecosystem Active:</strong>{' '}
+                  <strong>M10 Roadmap Preview (Sandboxed and Native Ecosystem Active):</strong>{' '}
                   Visualizing all <code className="text-primary">M3-S</code> passive sandboxes,{' '}
                   <code className="text-primary">M4-S</code> active containment adapters, and{' '}
-                  <code className="text-primary">M7–M9</code> read-only cloud/Kubernetes modules. Live
+                  <code className="text-primary">M7-M9</code> read-only cloud/Kubernetes modules. Live
                   repository binaries remain at <code className="text-primary">M1-E-R1</code>.
                 </>
               ) : (
@@ -83,7 +83,7 @@ export function IntegrationsPage() {
               [
                 { id: 'all', label: `All (${CANDIDATE_INTEGRATIONS.length})` },
                 { id: 'sandbox', label: 'Sandboxed Adapters (M3/M4)' },
-                { id: 'native', label: 'Native Cloud / K8s / Host (M7–M9)' },
+                { id: 'native', label: 'Native Cloud / K8s / Host (M7-M9)' },
               ] as const
             ).map((f) => (
               <button
@@ -91,9 +91,9 @@ export function IntegrationsPage() {
                 type="button"
                 aria-pressed={domainFilter === f.id}
                 onClick={() => setDomainFilter(f.id)}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
+                className={`rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                   domainFilter === f.id
-                    ? 'border-[#43D9B5]/45 bg-[#43D9B5]/15 font-semibold text-accent-emerald'
+                    ? 'border-accent/45 bg-accent/15 font-semibold text-accent-emerald'
                     : 'surface-card text-secondary hover:text-primary'
                 }`}
               >
@@ -106,18 +106,15 @@ export function IntegrationsPage() {
             <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr
-                    className="border-b font-mono text-muted"
-                    style={{ borderColor: 'var(--border-subtle)' }}
-                  >
-                    <th className="px-5 py-3.5">Security Domain</th>
-                    <th className="px-5 py-3.5">Candidate / Module</th>
-                    <th className="px-5 py-3.5">Target Gate</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Qualification Notes</th>
+                  <tr className="border-b border-rule text-muted">
+                    <th className="px-5 py-3.5 font-medium">Security domain</th>
+                    <th className="px-5 py-3.5 font-medium">Candidate or module</th>
+                    <th className="px-5 py-3.5 font-medium">Target gate</th>
+                    <th className="px-5 py-3.5 font-medium">Status</th>
+                    <th className="px-5 py-3.5 font-medium">Qualification notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+                <tbody className="divide-y divide-rule">
                   {rows.map((row) => (
                     <tr key={row.domain} className="align-top">
                       <td className="px-5 py-4 font-medium text-primary">{row.domain}</td>
@@ -127,9 +124,9 @@ export function IntegrationsPage() {
                       <td className="px-5 py-4 font-mono text-secondary">{row.milestone}</td>
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             isM10Preview
-                              ? 'border border-[#43D9B5]/35 bg-[#43D9B5]/12 text-accent-emerald'
+                              ? 'border border-accent/35 bg-accent/12 text-accent-emerald'
                               : 'surface-alt text-accent-cyan'
                           }`}
                         >

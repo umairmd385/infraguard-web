@@ -35,7 +35,7 @@ const DESIGN_LIMITATIONS = [
 
 export function SecurityPage() {
   usePageMeta({
-    title: 'Security & Threat Model — InfraGuard',
+    title: 'Security & Threat Model: InfraGuard',
     description:
       'InfraGuard authorization vs. configuration model, execution binding, audit ledger threat model, known limitations, and vulnerability reporting policy.',
   });
@@ -44,17 +44,15 @@ export function SecurityPage() {
     <div>
       <PageHeader
         breadcrumb="Security"
-        eyebrow="Authorization, Threat Model & Limits"
-        eyebrowTone="emerald"
-        title="Why Trust InfraGuard—and Its Exact Limits"
+        title="Why Trust InfraGuard and Its Exact Limits"
         description="Honest threat-model boundaries: what InfraGuard enforces by construction, and what it explicitly does not solve."
         aside={
           <Link
             to="/architecture"
-            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-[#43D9B5]/45"
+            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45"
           >
             <span>Inspect Trust Pipeline</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         }
       />
@@ -93,26 +91,23 @@ export function SecurityPage() {
             <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr
-                    className="border-b font-mono text-muted"
-                    style={{ borderColor: 'var(--border-subtle)' }}
-                  >
-                    <th className="px-5 py-3.5">Activity</th>
-                    <th className="px-5 py-3.5">Network</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Authorization Requirement</th>
+                  <tr className="border-b border-rule text-muted">
+                    <th className="px-5 py-3.5 font-medium">Activity</th>
+                    <th className="px-5 py-3.5 font-medium">Network</th>
+                    <th className="px-5 py-3.5 font-medium">Status</th>
+                    <th className="px-5 py-3.5 font-medium">Authorization requirement</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+                <tbody className="divide-y divide-rule">
                   {AUTHZ_MATRIX.map((row) => (
                     <tr key={`${row.activity}-${row.network}`} className="align-top">
                       <td className="px-5 py-3.5 font-semibold text-primary">{row.activity}</td>
                       <td className="px-5 py-3.5 font-mono text-secondary">{row.network}</td>
                       <td className="px-5 py-3.5">
                         <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             row.state.startsWith('Implemented')
-                              ? 'bg-[#43D9B5]/15 text-accent-emerald'
+                              ? 'bg-accent/15 text-accent-emerald'
                               : 'surface-alt text-accent-cyan'
                           }`}
                         >
@@ -130,14 +125,12 @@ export function SecurityPage() {
       </section>
 
       {/* Known Limitations & Vulnerability Reporting */}
-      <section className="border-t py-16" style={{ borderColor: 'var(--border-subtle)' }}>
+      <section className="border-t border-rule py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <SectionHeader
-                eyebrow="docs/LIMITATIONS.md"
-                eyebrowTone="amber"
-                title="Documented Limitations & Unresolved Risks"
+                title="Documented Limitations and Unresolved Risks"
                 description="Explicit constraints recorded across M0, M1-A, M1-B, and M1-E."
               />
               <ul className="mt-6 space-y-3">
@@ -146,7 +139,7 @@ export function SecurityPage() {
                     key={lim}
                     className="surface-card flex items-start gap-3 rounded-xl px-4 py-3 text-xs leading-relaxed text-secondary"
                   >
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent-amber" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent-amber" aria-hidden="true" />
                     <span>{lim}</span>
                   </li>
                 ))}
@@ -155,8 +148,8 @@ export function SecurityPage() {
 
             <div className="lg:col-span-5">
               <div className="surface-card rounded-2xl p-6">
-                <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-rose">
-                  <ShieldAlert className="h-4 w-4" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-accent-rose">
+                  <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   <span>Vulnerability Disclosure (SECURITY.md)</span>
                 </div>
                 <h3 className="mt-3 font-display text-xl font-bold text-primary">
