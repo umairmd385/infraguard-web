@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Download,
   Terminal,
@@ -14,16 +14,15 @@ import {
 import { PRODUCT_STATUS, RELEASE_META } from '../data/infraguard';
 import { BrandLogo } from './BrandLogo';
 import { useTheme } from '../context/useTheme';
-import { usePortalMode } from '../context/usePortalMode';
 
 const PRODUCT_MENU = [
-  { label: 'Overview', desc: 'Framework introduction & benefits', to: '/' },
-  { label: 'Features', desc: 'Implemented today vs. planned gates', to: '/features' },
-  { label: 'Use Cases', desc: 'DevOps, Cloud, K8s & security teams', to: '/use-cases' },
-  { label: 'Integrations', desc: 'Candidate tools & native modules', to: '/integrations' },
-  { label: 'Playground', desc: 'Safe YAML builder & CLI simulator', to: '/playground' },
-  { label: 'Security', desc: 'Authorization model & limitations', to: '/security' },
-  { label: 'Changelog', desc: 'Verified milestone progression', to: '/changelog' },
+  { label: 'Overview', desc: 'Framework overview & attack-path proof', to: '/' },
+  { label: 'Features', desc: '12 CLI commands & snapshot checks', to: '/features' },
+  { label: 'Use Cases', desc: 'DevOps, Cloud, K8s & security workflows', to: '/use-cases' },
+  { label: 'Integrations', desc: 'Sandboxed adapters & snapshot modules', to: '/integrations' },
+  { label: 'Playground', desc: 'Interactive YAML builder & simulator', to: '/playground' },
+  { label: 'Security', desc: 'Authorization model & open pre-v1.0 gates', to: '/security' },
+  { label: 'Changelog', desc: 'M0 through M10 + R1 to R3 history', to: '/changelog' },
 ] as const;
 
 const TOP_LINKS = [
@@ -33,12 +32,12 @@ const TOP_LINKS = [
 ] as const;
 
 export function Navbar() {
+  const shouldReduceMotion = useReducedMotion();
   const { pathname } = useLocation();
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [productOpenPath, setProductOpenPath] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
-  const { portalMode, isM10Preview, setPortalMode } = usePortalMode();
 
   const productOpen = productOpenPath === pathname;
   const mobileOpen = mobileOpenPath === pathname;
@@ -78,14 +77,8 @@ export function Navbar() {
               <span className="font-display text-lg font-bold tracking-tight text-primary">
                 InfraGuard
               </span>
-              <span
-                className={`tabular-nums rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                  isM10Preview
-                    ? 'border-cloud/45 bg-cloud/15 text-accent-cyan'
-                    : 'border-accent/35 bg-accent/10 text-accent-emerald'
-                }`}
-              >
-                {isM10Preview ? 'M10 Preview' : PRODUCT_STATUS.currentMilestone}
+              <span className="tabular-nums rounded border border-accent/35 bg-accent/10 px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-accent-emerald">
+                {PRODUCT_STATUS.currentMilestone}
               </span>
             </div>
             <span className="hidden text-xs text-secondary sm:block">
@@ -106,7 +99,7 @@ export function Navbar() {
               onClick={() => setProductOpenPath((prev) => (prev === pathname ? null : pathname))}
               aria-expanded={productOpen}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-3 py-1.5 text-xs transition-colors ${
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-3 py-1.5 text-xs transition-colors active:scale-[0.97] ${
                 isProductActive
                   ? 'bg-accent/12 font-semibold text-accent-emerald'
                   : 'font-medium text-secondary hover:text-primary'
@@ -121,10 +114,13 @@ export function Navbar() {
             <AnimatePresence>
               {productOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.15 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97, y: 4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.97, y: 4 }}
+                  transition={
+                    shouldReduceMotion ? { duration: 0 } : { duration: 0.15, ease: [0.16, 1, 0.3, 1] }
+                  }
+                  style={{ transformOrigin: 'top left' }}
                   className="cut-panel absolute left-0 top-full mt-2 w-72 overflow-hidden p-1.5"
                 >
                   {PRODUCT_MENU.map((item) => {
@@ -133,6 +129,7 @@ export function Navbar() {
                       <Link
                         key={item.to}
                         to={item.to}
+                        aria-current={active ? 'page' : undefined}
                         onClick={() => setProductOpenPath(null)}
                         className={`block rounded px-3 py-2 transition-colors ${
                           active
@@ -170,54 +167,13 @@ export function Navbar() {
         </nav>
 
         {/* Right Action Cluster */}
-        <div className="hidden items-center gap-2 md:flex">
-          <div
-            role="group"
-            aria-label="Portal roadmap view mode"
-            className="surface-alt relative inline-flex items-center rounded-md p-0.5 text-xs"
-          >
-            <button
-              type="button"
-              aria-pressed={!isM10Preview}
-              onClick={() => setPortalMode('current')}
-              className={`tabular-nums relative z-10 whitespace-nowrap rounded px-2.5 py-1.5 font-semibold transition-colors ${
-                !isM10Preview ? 'text-accent-ink' : 'text-secondary hover:text-primary'
-              }`}
-            >
-              {!isM10Preview && (
-                <motion.span
-                  layoutId="portal-mode-pill"
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 -z-10 rounded bg-accent"
-                />
-              )}
-              <span>M1-E-R1</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={isM10Preview}
-              onClick={() => setPortalMode('m10')}
-              className={`relative z-10 whitespace-nowrap rounded px-2.5 py-1.5 font-semibold transition-colors ${
-                isM10Preview ? 'text-accent-ink' : 'text-secondary hover:text-primary'
-              }`}
-            >
-              {isM10Preview && (
-                <motion.span
-                  layoutId="portal-mode-pill"
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 -z-10 rounded bg-cloud"
-                />
-              )}
-              <span>M10 Preview</span>
-            </button>
-          </div>
-
+        <div className="hidden items-center gap-2 lg:flex">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Midnight Slate Dark theme'}
-            className="keycap-secondary inline-flex h-9 w-9 items-center justify-center text-secondary hover:text-primary"
+            title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+            className="keycap-secondary inline-flex h-9 w-9 items-center justify-center text-secondary hover:text-primary active:scale-[0.97]"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-warn" aria-hidden="true" />
@@ -230,7 +186,7 @@ export function Navbar() {
             href={RELEASE_META.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="keycap-secondary inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-xs font-medium text-secondary hover:text-primary"
+            className="keycap-secondary inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-xs font-medium text-secondary hover:text-primary active:scale-[0.97]"
           >
             <Terminal className="h-3.5 w-3.5 text-accent-cyan" aria-hidden="true" />
             <span>GitHub</span>
@@ -240,7 +196,7 @@ export function Navbar() {
           <Link
             to="/downloads"
             aria-current={isDownloads ? 'page' : undefined}
-            className={`keycap-primary inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-semibold ${
+            className={`keycap-primary inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-semibold active:scale-[0.97] ${
               isDownloads ? 'ring-2 ring-focus/45' : ''
             }`}
           >
@@ -250,12 +206,12 @@ export function Navbar() {
         </div>
 
         {/* Mobile menu trigger */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="surface-alt inline-flex h-9 w-9 items-center justify-center rounded-lg text-secondary"
+            className="surface-alt inline-flex h-9 w-9 items-center justify-center rounded-lg text-secondary active:scale-[0.97]"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-warn" aria-hidden="true" />
@@ -268,7 +224,7 @@ export function Navbar() {
             onClick={() => setMobileOpenPath((prev) => (prev === pathname ? null : pathname))}
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
-            className="surface-alt inline-flex items-center justify-center rounded-lg p-2 text-secondary hover:text-primary"
+            className="surface-alt inline-flex items-center justify-center rounded-lg p-2 text-secondary hover:text-primary active:scale-[0.97]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -279,11 +235,13 @@ export function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t md:hidden"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.18, ease: [0.16, 1, 0.3, 1] }
+            }
+            className="border-t lg:hidden"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
@@ -293,38 +251,6 @@ export function Navbar() {
               aria-label="Mobile navigation"
               className="max-h-[75vh] space-y-1 overflow-y-auto px-4 py-4"
             >
-              <div className="mb-3 rounded-xl border border-rule p-2.5">
-                <div className="px-1 pb-1.5 text-xs font-medium text-muted">
-                  Portal view mode
-                </div>
-                <div className="grid grid-cols-2 gap-1.5 text-xs">
-                  <button
-                    type="button"
-                    aria-pressed={portalMode === 'current'}
-                    onClick={() => setPortalMode('current')}
-                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-mono font-semibold transition-colors ${
-                      portalMode === 'current'
-                        ? 'bg-accent text-accent-ink'
-                        : 'surface-alt text-secondary'
-                    }`}
-                  >
-                    Current (M1-E-R1)
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={portalMode === 'm10'}
-                    onClick={() => setPortalMode('m10')}
-                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                      portalMode === 'm10'
-                        ? 'bg-cloud text-accent-ink'
-                        : 'surface-alt text-secondary'
-                    }`}
-                  >
-                    M10 Preview
-                  </button>
-                </div>
-              </div>
-
               <div className="px-3 pb-1 text-xs font-medium text-muted">
                 Product &amp; Capabilities
               </div>
@@ -334,6 +260,7 @@ export function Navbar() {
                   <Link
                     key={item.to}
                     to={item.to}
+                    aria-current={active ? 'page' : undefined}
                     className={`block rounded-lg px-3 py-2 text-sm font-medium ${
                       active
                         ? 'bg-accent/12 font-semibold text-accent-emerald'
@@ -355,6 +282,7 @@ export function Navbar() {
                     <Link
                       key={item.to}
                       to={item.to}
+                      aria-current={active ? 'page' : undefined}
                       className={`block rounded-lg px-3 py-2 text-sm font-medium ${
                         active
                           ? 'bg-accent/12 font-semibold text-accent-emerald'
@@ -377,35 +305,6 @@ export function Navbar() {
                 <ExternalLink className="h-4 w-4" />
               </a>
             </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Transparent M10 Roadmap Preview Banner */}
-      <AnimatePresence>
-        {isM10Preview && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-rule bg-cloud/10"
-          >
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">
-              <span className="text-primary">
-                <strong className="font-mono text-accent-cyan">M10 Roadmap Preview Mode:</strong>{' '}
-                Visualizing full <code className="text-primary">M0-M10</code> architecture (netguard,
-                sandboxes, AWS/K8s/Docker modules and signed SBOM). Live core repo stays at{' '}
-                <code className="text-accent-emerald">{PRODUCT_STATUS.currentMilestone}</code>.
-              </span>
-              <button
-                type="button"
-                onClick={() => setPortalMode('current')}
-                className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold text-accent-emerald hover:underline"
-              >
-                Exit preview
-              </button>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

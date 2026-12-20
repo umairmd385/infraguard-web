@@ -10,15 +10,13 @@ import {
 } from 'lucide-react';
 import { CodeWindow, YamlCodeBlock } from '../ui/CodeWindow';
 import { buildPlaygroundYaml, validatePlaygroundConfig } from '../../utils/configValidation';
-import { usePortalMode } from '../../context/usePortalMode';
 
 const BASELINE_MODULES = ['dns', 'email', 'tls', 'http'] as const;
-const M10_EXTRA_MODULES = ['aws-iam', 'k8s-rbac', 'docker-cis', 'repo-secrets'] as const;
+const EXTENDED_MODULES = ['aws-iam', 'k8s-rbac', 'docker-daemon', 'repo-secrets'] as const;
 type PresetId = 'baseline' | 'resolver' | 'imds' | 'dot853' | 'private' | 'm7-aws' | 'm8-k8s';
 
 export function ConfigBuilderPanel() {
   const baseId = useId();
-  const { isM10Preview } = usePortalMode();
   const [projectName, setProjectName] = useState('example-audit');
   const [environment, setEnvironment] = useState('production');
   const [domainsInput, setDomainsInput] = useState('example.com');
@@ -150,8 +148,8 @@ export function ConfigBuilderPanel() {
   );
 
   const validationErrors = useMemo(
-    () => validatePlaygroundConfig(configInput, { allowM10Preview: isM10Preview }),
-    [configInput, isM10Preview]
+    () => validatePlaygroundConfig(configInput, { allowM10Preview: true }),
+    [configInput]
   );
   const errorFor = (field: string) => validationErrors.find((e) => e.field === field);
 
@@ -258,24 +256,20 @@ export function ConfigBuilderPanel() {
             >
               Private (Missing Grant)
             </button>
-            {isM10Preview && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('m7-aws')}
-                  className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-cyan transition-colors hover:border-cloud/50"
-                >
-                  M7 AWS Read-Only
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('m8-k8s')}
-                  className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-emerald transition-colors hover:border-accent/50"
-                >
-                  M8 Kubernetes Cluster
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => applyPreset('m7-aws')}
+              className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-cyan transition-colors hover:border-cloud/50"
+            >
+              M7 AWS Read-Only
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('m8-k8s')}
+              className="surface-card rounded-lg px-3 py-1.5 text-xs font-medium text-accent-emerald transition-colors hover:border-accent/50"
+            >
+              M8 Kubernetes Cluster
+            </button>
           </div>
         </div>
 
@@ -391,17 +385,14 @@ export function ConfigBuilderPanel() {
                   onChange={(e) => setActivity(e.target.value)}
                   className={getInputClass(Boolean(errorFor('assessment.activity')))}
                 >
-                  <option value="baseline">baseline (implemented)</option>
-                  <option value="passive">
-                    {isM10Preview ? 'passive (M3 sandbox)' : 'passive (planned M3)'}
-                  </option>
-                  <option value="active">
-                    {isM10Preview ? 'active (M4 grant required)' : 'active (planned M4)'}
-                  </option>
-                  <option value="repository">
-                    {isM10Preview ? 'repository (M4 repo policy)' : 'repository (planned M4)'}
-                  </option>
-                  {isM10Preview && <option value="internal">internal (M7–M9 cloud/k8s/host)</option>}
+                  <option value="baseline">baseline (native edge)</option>
+                  <option value="passive">passive (discovery sandbox)</option>
+                  <option value="active">active (grant + TXT proof)</option>
+                  <option value="repository">repository (offline repo policy)</option>
+                  <option value="cloud">cloud (AWS JSON snapshot)</option>
+                  <option value="kubernetes">kubernetes (cluster snapshot)</option>
+                  <option value="host">host (docker / host snapshot)</option>
+                  <option value="internal">internal (combined snapshots)</option>
                 </select>
                 {errorFor('assessment.activity') && (
                   <p className="mt-1 font-mono text-[11px] text-accent-rose">
@@ -451,7 +442,7 @@ export function ConfigBuilderPanel() {
             </div>
 
             {(network === 'private' ||
-              (isM10Preview && ['active', 'repository', 'internal'].includes(activity))) && (
+              ['active', 'repository', 'internal', 'cloud', 'kubernetes'].includes(activity)) && (
               <div className="grid gap-4 rounded-xl border border-warn/25 bg-warn/5 p-3.5 sm:grid-cols-2">
                 <div>
                   <label
@@ -490,10 +481,10 @@ export function ConfigBuilderPanel() {
 
             <div>
               <span className="block font-mono text-xs text-secondary">
-                assessment.modules ({isM10Preview ? 'M2–M9 preview' : 'baseline'})
+                assessment.modules (edge, cloud, cluster &amp; host)
               </span>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Assessment modules">
-                {(isM10Preview ? [...BASELINE_MODULES, ...M10_EXTRA_MODULES] : BASELINE_MODULES).map(
+                {[...BASELINE_MODULES, ...EXTENDED_MODULES].map(
                   (mod) => {
                   const active = modules.includes(mod);
                   return (

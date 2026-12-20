@@ -22,9 +22,9 @@ export function NotFoundPage() {
       <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
         <Link
           to="/"
-          className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+          className="keycap-primary inline-flex min-h-10 items-center gap-1.5 px-4 py-2 text-xs font-semibold"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Home</span>
         </Link>
         {[

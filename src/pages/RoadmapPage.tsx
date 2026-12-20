@@ -16,27 +16,29 @@ import { PACKAGE_STATS, MILESTONES, M6_STATE_DIFF_EXAMPLES } from '../data/infra
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { usePortalMode } from '../context/usePortalMode';
 
 type PkgFilter = 'all' | 'perfect' | 'kernel';
 
-const DIRECT_DEPS = [
-  { pkg: 'gopkg.in/yaml.v3', role: 'Strict YAML AST node inspection (no map coercion)' },
+const REMAINING_DIRECT_DEPS = [
+  { pkg: 'gopkg.in/yaml.v3', role: 'Strict YAML AST node inspection (zero implicit coercion)' },
   { pkg: 'golang.org/x/net/idna', role: 'IDNA2008 canonical hostname validation' },
   { pkg: 'golang.org/x/sys/unix', role: 'Direct openat2 & renameat2 Linux syscalls' },
 ] as const;
 
-const BANNED_IMPORTS = ['net', 'net/http', 'crypto/tls', 'os/exec'] as const;
+const ISOLATED_STDLIB_GATES = [
+  { pkg: 'net', boundary: 'Isolated strictly to netguard + sandbox proxy' },
+  { pkg: 'net/http', boundary: 'Disabled redirects + pinned dialer only' },
+  { pkg: 'crypto/tls', boundary: 'Baseline TLS probe + strict TLS settings only' },
+  { pkg: 'os/exec', boundary: 'Isolated strictly to manifest-pinned sandbox' },
+] as const;
 
 export function RoadmapPage() {
   const [pkgFilter, setPkgFilter] = useState<PkgFilter>('all');
-  const { isM10Preview } = usePortalMode();
-  const completionPct = isM10Preview ? 100 : 38;
 
   usePageMeta({
     title: 'Roadmap and Qualification: InfraGuard',
     description:
-      'InfraGuard gated development roadmap (M0–M10), M1-E-R1 qualification status, and M1-A package coverage, fuzz, and dependency audit evidence.',
+      'InfraGuard development roadmap (M0–M10 + R1–R3 containment), package coverage & fuzz evidence, state diff examples, and remaining pre-v1.0 release gates.',
   });
 
   const filteredPackages = PACKAGE_STATS.filter((pkg) => {
@@ -56,16 +58,16 @@ export function RoadmapPage() {
         aside={
           <div className="flex flex-wrap gap-2">
             <a
-              href="#roadmap"
+              href="#milestones"
               className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
-              Milestones (M0-M10)
+              Milestones (M0–M10)
             </a>
             <a
               href="#coverage"
               className="surface-card rounded-xl px-3.5 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent/45 hover:text-primary"
             >
-              M1-A Evidence
+              Core Evidence
             </a>
             <a
               href="#supply-chain"
@@ -100,16 +102,14 @@ export function RoadmapPage() {
           <div className="surface-card mt-6 rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-primary">
-                {isM10Preview
-                  ? 'Roadmap Gate Completion (M10 Preview: All M0-M10 Gates Verified)'
-                  : 'Accepted Foundation Progress (M0, M1-A, M1-B Accepted; M1-E-R1 In Qualification)'}
+                CLI Implementation Complete (M0–M10 + R1–R3 on main; O-4 Review &amp; Power-Loss Tests Open for v1.0)
               </span>
-              <span className="tabular-nums font-mono font-bold text-accent-emerald">{completionPct}%</span>
+              <span className="tabular-nums font-mono font-bold text-accent-emerald">100% CLI</span>
             </div>
             <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-paper-3">
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: `${completionPct}%` }}
+                animate={{ width: '100%' }}
                 transition={{ duration: 0.55, ease: 'easeOut' }}
                 className="h-full rounded-full bg-accent"
               />
@@ -117,95 +117,86 @@ export function RoadmapPage() {
           </div>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {MILESTONES.map((m) => {
-              const resolvedStatus = isM10Preview ? 'accepted' : m.status;
-              return (
-                <div
-                  key={m.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 ${
-                    resolvedStatus === 'current'
-                      ? 'border-cloud/55 bg-cloud/10'
-                      : resolvedStatus === 'accepted'
-                        ? 'border-accent/40 bg-accent/5'
-                        : 'surface-card'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          resolvedStatus === 'current'
-                            ? 'bg-cloud/20 text-accent-cyan'
-                            : resolvedStatus === 'accepted'
-                              ? 'bg-accent/20 text-accent-emerald'
-                              : 'surface-alt text-muted'
-                        }`}
-                      >
-                        {isM10Preview ? 'M10 active (preview)' : m.statusLabel}
-                      </span>
-                    </div>
-                    <h3 className="mt-3 font-display text-base font-semibold text-primary">
-                      {m.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-secondary">{m.summary}</p>
+            {MILESTONES.map((m) => (
+              <div
+                key={m.id}
+                className={`flex flex-col justify-between rounded-2xl border p-5 ${
+                  m.status === 'current'
+                    ? 'border-warn/55 bg-warn/10'
+                    : 'border-accent/40 bg-accent/5'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-primary">{m.id}</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        m.status === 'current'
+                          ? 'bg-warn/20 text-accent-amber'
+                          : 'bg-accent/20 text-accent-emerald'
+                      }`}
+                    >
+                      {m.statusLabel}
+                    </span>
                   </div>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {m.deliverables.map((d) => (
-                      <span
-                        key={d}
-                        className="surface-alt rounded px-2 py-0.5 text-xs text-secondary"
-                      >
-                        {d}
-                      </span>
-                    ))}
-                  </div>
+                  <h3 className="mt-3 font-display text-base font-semibold text-primary">
+                    {m.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-secondary">{m.summary}</p>
                 </div>
-              );
-            })}
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {m.deliverables.map((d) => (
+                    <span
+                      key={d}
+                      className="surface-alt rounded px-2 py-0.5 text-xs text-secondary"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
-          {isM10Preview && (
-            <div className="surface-card mt-8 rounded-2xl border-cloud/35 p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-primary">
-                    M6 Run-to-Run State Diff: {M6_STATE_DIFF_EXAMPLES[0].label}
-                  </h3>
-                </div>
-                <span className="rounded-full border border-accent/35 bg-accent/12 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
-                  {M6_STATE_DIFF_EXAMPLES[0].conclusiveRatio}
-                </span>
+          <div className="surface-card mt-8 rounded-2xl border-accent/35 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-bold text-primary">
+                  M6 Run-to-Run State Diff: {M6_STATE_DIFF_EXAMPLES[0].label}
+                </h3>
               </div>
-              <p className="mt-2 font-mono text-xs text-secondary">
-                {M6_STATE_DIFF_EXAMPLES[0].ledgerStatus} (Exit {M6_STATE_DIFF_EXAMPLES[0].exitCode})
-              </p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {M6_STATE_DIFF_EXAMPLES[0].deltas.map((delta) => (
-                  <div key={delta.surface} className="surface-alt rounded-xl p-4">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-semibold text-primary">{delta.surface}</span>
-                      <span
-                        className={
-                          delta.tone === 'rose'
-                            ? 'font-medium text-accent-rose'
-                            : delta.tone === 'emerald'
-                              ? 'font-medium text-accent-emerald'
-                              : delta.tone === 'amber'
-                                ? 'font-medium text-accent-amber'
-                                : 'font-medium text-accent-cyan'
-                        }
-                      >
-                        {delta.change}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-secondary">{delta.detail}</p>
-                  </div>
-                ))}
-              </div>
+              <span className="rounded-full border border-accent/35 bg-accent/12 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
+                {M6_STATE_DIFF_EXAMPLES[0].conclusiveRatio}
+              </span>
             </div>
-          )}
+            <p className="mt-2 font-mono text-xs text-secondary">
+              {M6_STATE_DIFF_EXAMPLES[0].ledgerStatus} (Exit {M6_STATE_DIFF_EXAMPLES[0].exitCode})
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {M6_STATE_DIFF_EXAMPLES[0].deltas.map((delta) => (
+                <div key={delta.surface} className="surface-alt rounded-xl p-4">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-semibold text-primary">{delta.surface}</span>
+                    <span
+                      className={
+                        delta.tone === 'rose'
+                          ? 'font-medium text-accent-rose'
+                          : delta.tone === 'emerald'
+                            ? 'font-medium text-accent-emerald'
+                            : delta.tone === 'amber'
+                              ? 'font-medium text-accent-amber'
+                              : 'font-medium text-accent-cyan'
+                      }
+                    >
+                      {delta.change}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-secondary">{delta.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -247,16 +238,15 @@ export function RoadmapPage() {
 
             <div className="p-6" style={{ backgroundColor: 'var(--bg-surface)' }}>
               <div className="flex items-center justify-between text-xs text-secondary">
-                <span>Static Binary Audit</span>
+                <span>Network Package Gate</span>
                 <Lock className="h-4 w-4 text-accent-cyan" />
               </div>
               <div className="tabular-nums mt-3 font-display text-3xl font-bold text-primary">
-                0 Sockets
+                1 Boundary
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-secondary">
-                Shipped binary test verifies <code className="text-primary">net</code>,{' '}
-                <code className="text-primary">crypto/tls</code>, and{' '}
-                <code className="text-primary">os/exec</code> are absent.
+                Only <code className="text-primary">netguard</code> holds direct{' '}
+                <code className="text-primary">net</code> dials; offline commands use zero network.
               </p>
             </div>
 
@@ -390,10 +380,10 @@ export function RoadmapPage() {
             <div className="surface-card rounded-2xl p-6 lg:col-span-7">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-emerald">
                 <PackageCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Audited Direct Dependencies (3)</span>
+                <span>Audited Direct Dependencies (3) — Zero Cloud SDKs</span>
               </div>
               <div className="mt-4 space-y-3">
-                {DIRECT_DEPS.map((dep) => (
+                {REMAINING_DIRECT_DEPS.map((dep) => (
                   <div
                     key={dep.pkg}
                     className="surface-alt flex flex-col justify-between gap-1 rounded-xl px-4 py-3 sm:flex-row sm:items-center"
@@ -408,25 +398,19 @@ export function RoadmapPage() {
             <div className="surface-card rounded-2xl p-6 lg:col-span-5">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-rose">
                 <Ban className="h-4 w-4" aria-hidden="true" />
-                <span>Banned Binary Imports (M1-A)</span>
+                <span>Isolated Privileged Capabilities</span>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
-                {BANNED_IMPORTS.map((mod) => (
+              <div className="mt-4 space-y-2.5">
+                {ISOLATED_STDLIB_GATES.map((item) => (
                   <div
-                    key={mod}
-                    className="surface-alt flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs"
+                    key={item.pkg}
+                    className="surface-alt flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs"
                   >
-                    <code className="text-primary">{mod}</code>
-                    <span className="text-xs font-semibold text-accent-rose">
-                      Absent
-                    </span>
+                    <code className="text-primary">{item.pkg}</code>
+                    <span className="text-right text-xs text-secondary">{item.boundary}</span>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-secondary">
-                Verified via <code className="text-primary">go list -deps</code> and symbol
-                inspection in the shipped <code className="text-primary">linux/amd64</code> binary.
-              </p>
             </div>
           </div>
         </div>

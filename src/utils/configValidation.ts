@@ -112,7 +112,16 @@ export interface PlaygroundValidationOptions {
   allowM10Preview?: boolean;
 }
 
-const M10_ACTIVITIES = ['baseline', 'passive', 'active', 'repository', 'internal'] as const;
+const CLI_ACTIVITIES = [
+  'baseline',
+  'passive',
+  'active',
+  'repository',
+  'cloud',
+  'kubernetes',
+  'host',
+  'internal',
+] as const;
 
 /** Educational client-side pre-check mirroring core YAML v1 schema rules. */
 export function validatePlaygroundConfig(
@@ -120,7 +129,7 @@ export function validatePlaygroundConfig(
   options?: PlaygroundValidationOptions
 ): PlaygroundValidationError[] {
   const errs: PlaygroundValidationError[] = [];
-  const allowM10Preview = Boolean(options?.allowM10Preview);
+  const allowFullCli = options?.allowM10Preview ?? true;
 
   if (hasUnsafeYamlChars(input.projectName) || !/^[a-z0-9-]{1,64}$/.test(input.projectName)) {
     errs.push({
@@ -140,19 +149,19 @@ export function validatePlaygroundConfig(
       exitCode: 2,
     });
   }
-  if (!allowM10Preview && input.activity !== 'baseline') {
+  if (!allowFullCli && input.activity !== 'baseline') {
     errs.push({
       field: 'assessment.activity',
       message: `activity "${input.activity}" is not available in this build (only baseline is implemented)`,
       exitCode: 2,
     });
   } else if (
-    allowM10Preview &&
-    !(M10_ACTIVITIES as readonly string[]).includes(input.activity)
+    allowFullCli &&
+    !(CLI_ACTIVITIES as readonly string[]).includes(input.activity)
   ) {
     errs.push({
       field: 'assessment.activity',
-      message: `activity "${input.activity}" must be one of baseline, passive, active, repository, or internal`,
+      message: `activity "${input.activity}" must be one of baseline, passive, active, repository, cloud, kubernetes, host, or internal`,
       exitCode: 2,
     });
   }
@@ -232,7 +241,8 @@ export function validatePlaygroundConfig(
   }
   const needsExplicitGrant =
     input.network === 'private' ||
-    (allowM10Preview && ['active', 'repository', 'internal'].includes(input.activity));
+    (allowFullCli &&
+      ['active', 'repository', 'internal', 'cloud', 'kubernetes'].includes(input.activity));
 
   if (needsExplicitGrant) {
     const gf = input.grantsFile?.trim() ?? '';

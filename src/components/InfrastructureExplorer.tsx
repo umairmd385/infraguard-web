@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, ShieldAlert, CheckCircle2, Globe, Lock, FolderGit2 } from 'lucide-react';
+import { ShieldAlert, CheckCircle2, Globe, Lock, FolderGit2 } from 'lucide-react';
 import { INFRA_CATEGORIES } from '../data/infraguard';
 import { SectionHeader } from './ui/SectionHeader';
-import { usePortalMode } from '../context/usePortalMode';
 
 export function InfrastructureExplorer() {
-  const { isM10Preview } = usePortalMode();
   const [selectedId, setSelectedId] = useState<string>(INFRA_CATEGORIES[0].id);
   const selected = INFRA_CATEGORIES.find((c) => c.id === selectedId) ?? INFRA_CATEGORIES[0];
 
@@ -23,8 +21,8 @@ export function InfrastructureExplorer() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          title="Target layers and required grants"
-          description="Select a layer to see planned checks, candidate tools, and when an explicit grant file is required."
+          title="Target layers and authorization tiers"
+          description="Select a layer to inspect native netguard checks, sandboxed adapters, offline JSON snapshot modules, and grant requirements."
         />
 
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
@@ -43,7 +41,7 @@ export function InfrastructureExplorer() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedId(cat.id)}
-                  className={`relative flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ${
+                  className={`relative flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.985] ${
                     active ? 'bg-paper-3 text-primary' : 'text-secondary hover:bg-paper-3/60 hover:text-primary'
                   }`}
                 >
@@ -60,12 +58,8 @@ export function InfrastructureExplorer() {
                     </span>
                     <span className="truncate font-display text-sm font-semibold">{cat.name}</span>
                   </div>
-                  <span
-                    className={`tabular-nums shrink-0 text-xs font-medium ${
-                      active ? 'text-accent-emerald' : 'text-muted'
-                    }`}
-                  >
-                    {isM10Preview ? 'M10 active' : cat.milestone}
+                  <span className="tabular-nums shrink-0 text-xs font-medium text-muted">
+                    {cat.milestone}
                   </span>
                 </button>
               );
@@ -85,19 +79,9 @@ export function InfrastructureExplorer() {
                 className="cut-panel p-6 sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                      isM10Preview ? 'text-accent-emerald' : 'text-accent-cyan'
-                    }`}
-                  >
-                    {isM10Preview ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {isM10Preview
-                      ? `${selected.milestone} active in M10 Preview`
-                      : `${selected.milestone}, planned`}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-emerald">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {selected.milestone} implemented in CLI
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
                     <AuthIcon className="h-3.5 w-3.5 text-accent-emerald" aria-hidden="true" />
@@ -113,9 +97,7 @@ export function InfrastructureExplorer() {
                 </p>
 
                 <div className="mt-6">
-                  <div className="text-xs font-semibold text-muted">
-                    {isM10Preview ? 'Assessment capabilities' : 'Planned assessment capabilities'}
-                  </div>
+                  <div className="text-xs font-semibold text-muted">Assessment capabilities</div>
                   <ul className="mt-3 divide-y divide-rule border-y border-rule">
                     {selected.capabilities.map((cap) => (
                       <li key={cap} className="flex items-start gap-2.5 py-2.5 text-sm text-primary">
@@ -139,9 +121,10 @@ export function InfrastructureExplorer() {
                 <div className="mt-5 flex items-start gap-2.5 border-l-2 border-warn bg-warn/10 px-4 py-3 text-xs text-accent-amber">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
-                    {isM10Preview
-                      ? 'Preview state only: live M1-E-R1 builds do not execute network or cloud assessments yet. Discovering external assets never grants internal or repository access.'
-                      : 'Not currently available in this build. Requires milestone implementation and independent qualification. Discovering external assets never grants internal or repository access.'}
+                    Containment boundary: Cloud, cluster, and host modules evaluate verified
+                    offline JSON snapshots (degrading to SKIPPED connector_unavailable if missing),
+                    external adapters require pinned manifest hashes, and discovery never grants
+                    internal access.
                   </span>
                 </div>
               </motion.div>

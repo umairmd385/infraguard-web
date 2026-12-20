@@ -4,27 +4,18 @@ import { AlertTriangle, Cpu, Download, FileCode, Scale, ShieldAlert, ShieldCheck
 import { M10_RELEASE_ARTIFACTS, PRODUCT_STATUS, RELEASE_META } from '../../data/infraguard';
 import { CopyButton } from '../ui/CopyButton';
 import { CodeWindow } from '../ui/CodeWindow';
-import { usePortalMode } from '../../context/usePortalMode';
 
-type TargetPlatform = 'source-m1er1' | 'legacy-m1a' | 'compile-only' | 'm10-release';
+type TargetPlatform = 'source-main' | 'supply-chain' | 'legacy-m1a' | 'compile-only';
 
-const BASE_PLATFORM_TABS: { id: TargetPlatform; label: string }[] = [
-  { id: 'source-m1er1', label: `Source Build (${PRODUCT_STATUS.currentMilestone})` },
-  { id: 'legacy-m1a', label: 'M1-A Snapshot (linux/amd64)' },
+const PLATFORM_TABS: { id: TargetPlatform; label: string }[] = [
+  { id: 'source-main', label: `Source Build (${PRODUCT_STATUS.currentMilestone})` },
+  { id: 'supply-chain', label: 'SBOM & Anchor Proof' },
+  { id: 'legacy-m1a', label: 'M1-A Legacy Snapshot' },
   { id: 'compile-only', label: 'macOS / Windows' },
 ];
 
-const M10_PLATFORM_TABS: { id: TargetPlatform; label: string }[] = [
-  { id: 'm10-release', label: 'M10 Signed Release + SBOM (Preview)' },
-  ...BASE_PLATFORM_TABS,
-];
-
 export function BinaryDownloadsPanel() {
-  const { isM10Preview } = usePortalMode();
-  const [selectedPlatform, setSelectedPlatform] = useState<TargetPlatform>('source-m1er1');
-  const tabs = isM10Preview ? M10_PLATFORM_TABS : BASE_PLATFORM_TABS;
-  const platform: TargetPlatform =
-    !isM10Preview && selectedPlatform === 'm10-release' ? 'source-m1er1' : selectedPlatform;
+  const [platform, setPlatform] = useState<TargetPlatform>('source-main');
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const snapshotVerifyCmd = `curl -fsSLO "${origin}/downloads/${RELEASE_META.binaryFilename}"
@@ -45,7 +36,7 @@ make build
     <section id="downloads" className="mt-12 scroll-mt-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-display text-2xl font-bold text-primary">
-          1. Source Qualification &amp; Pre-Release Artifacts
+          1. Source Build, SBOM &amp; Artifact Reference
         </h2>
 
         <div
@@ -53,7 +44,7 @@ make build
           aria-label="Artifact and platform selection"
           className="surface-card flex flex-wrap gap-1.5 rounded-xl p-1"
         >
-          {tabs.map((tab) => {
+          {PLATFORM_TABS.map((tab) => {
             const active = platform === tab.id;
             return (
               <button
@@ -61,8 +52,8 @@ make build
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setSelectedPlatform(tab.id)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+                onClick={() => setPlatform(tab.id)}
+                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors active:scale-[0.97] ${
                   active
                     ? 'bg-accent font-semibold text-accent-ink shadow-sm'
                     : 'text-secondary hover:text-primary'
@@ -75,25 +66,26 @@ make build
         </div>
       </div>
 
-      {isM10Preview && platform === 'm10-release' && (
+      {platform === 'supply-chain' && (
         <motion.div
           role="tabpanel"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           className="mt-6 grid gap-6 lg:grid-cols-12"
         >
-          <div className="surface-card min-w-0 rounded-2xl border-cloud/40 p-6 lg:col-span-7">
+          <div className="surface-card min-w-0 rounded-2xl border-accent/35 p-6 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-xl font-bold text-primary">
-                  Signed M10 Release Matrix ({M10_RELEASE_ARTIFACTS.version})
+                  Offline Supply Chain &amp; Anchoring ({M10_RELEASE_ARTIFACTS.version})
                 </h3>
                 <p className="text-xs text-secondary">
-                  Simulated target-state artifact provenance showing Cosign OIDC attestation and SPDX 2.3 SBOM.
+                  CycloneDX 1.5 SBOM emission (<code>infraguard sbom</code>), OSI license allowlist
+                  enforcement, and off-host <code>ig-anchor-1</code> ledger receipts.
                 </p>
               </div>
               <span className="rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent-emerald">
-                Cosign + SBOM (Preview)
+                CycloneDX 1.5 + ig-anchor-1
               </span>
             </div>
 
@@ -101,27 +93,23 @@ make build
               <table className="w-full text-left text-xs">
                 <tbody className="divide-y divide-rule">
                   <tr>
-                    <th className="px-3.5 py-2 font-mono font-medium text-muted">linux/amd64</th>
+                    <th className="px-3.5 py-2 font-mono font-medium text-muted">SBOM command</th>
                     <td className="px-3.5 py-2 font-mono text-primary break-all">
-                      sha256:{M10_RELEASE_ARTIFACTS.linuxAmd64Sha256}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th className="px-3.5 py-2 font-mono font-medium text-muted">linux/arm64</th>
-                    <td className="px-3.5 py-2 font-mono text-primary break-all">
-                      sha256:{M10_RELEASE_ARTIFACTS.linuxArm64Sha256}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th className="px-3.5 py-2 font-medium text-muted">SBOM</th>
-                    <td className="px-3.5 py-2 font-mono text-secondary break-all">
                       {M10_RELEASE_ARTIFACTS.sbomFormat}
                     </td>
                   </tr>
                   <tr>
-                    <th className="px-3.5 py-2 font-medium text-muted">Cosign identity</th>
+                    <th className="px-3.5 py-2 font-mono font-medium text-muted">
+                      Signing &amp; Anchoring
+                    </th>
                     <td className="px-3.5 py-2 font-mono text-secondary break-all">
                       {M10_RELEASE_ARTIFACTS.cosignIdentity}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="px-3.5 py-2 font-mono font-medium text-muted">v1.0 release gate</th>
+                    <td className="px-3.5 py-2 text-accent-amber">
+                      Tagged binary release awaits external security review O-4
                     </td>
                   </tr>
                 </tbody>
@@ -131,17 +119,17 @@ make build
 
           <CodeWindow
             className="lg:col-span-5"
-            title="Verify Cosign Signature + SBOM (M10 Preview)"
-            copyText={`cosign verify-blob --certificate-identity "${M10_RELEASE_ARTIFACTS.cosignIdentity}" --signature infraguard.sig infraguard-linux-amd64\n./infraguard verify --sbom infraguard.spdx.json`}
+            title="Emit CycloneDX 1.5 SBOM & Verify Anchor"
+            copyText={`./bin/infraguard sbom > infraguard.cdx.json\n./bin/infraguard anchor --dir ./reports --run <32-hex-run-id> > run-anchor.json\n./bin/infraguard anchor --dir ./reports --run <32-hex-run-id> --verify run-anchor.json`}
           >
             <pre tabIndex={0} className="overflow-x-auto p-5 font-mono text-xs leading-relaxed text-terminal-ink">
-              <code>{`cosign verify-blob \\\n  --certificate-identity "${M10_RELEASE_ARTIFACTS.cosignIdentity}" \\\n  --signature infraguard.sig \\\n  infraguard-linux-amd64\n\n./infraguard verify --sbom infraguard.spdx.json`}</code>
+              <code>{`./bin/infraguard sbom > infraguard.cdx.json\n\n./bin/infraguard anchor --dir ./reports --run <run_id> > run-anchor.json\n./bin/infraguard anchor --dir ./reports --run <run_id> --verify run-anchor.json`}</code>
             </pre>
           </CodeWindow>
         </motion.div>
       )}
 
-      {platform === 'source-m1er1' && (
+      {platform === 'source-main' && (
         <motion.div
           role="tabpanel"
           initial={{ opacity: 0, y: 8 }}
@@ -159,20 +147,24 @@ make build
                     Build {PRODUCT_STATUS.currentMilestone} from source (recommended)
                   </h3>
                   <p className="text-xs text-secondary">
-                    Go {RELEASE_META.goVersion}, {RELEASE_META.kernelMin},{' '}
-                    {PRODUCT_STATUS.productionReady ? 'production' : 'not production-ready'}
+                    Go {RELEASE_META.goVersion}, {RELEASE_META.kernelMin}, 12 commands complete
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-cloud/40 bg-cloud/10 px-3 py-1 font-mono text-xs font-semibold text-accent-cyan">
-                Repo: {PRODUCT_STATUS.currentMilestone}
+              <span className="rounded-full border border-accent/40 bg-accent/12 px-3 py-1 font-mono text-xs font-semibold text-accent-emerald">
+                Repo: main
               </span>
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-secondary">
-              The core repository is at <strong className="text-primary">{PRODUCT_STATUS.currentMilestone}</strong>{' '}
-              (including <code className="text-accent-emerald">plan</code> from accepted M1-B and
-              storage/audit libraries). Pre-built signed release binaries are deferred until M10.
+              Building from <strong className="text-primary">main</strong> includes all 12 CLI
+              commands (<code className="text-accent-emerald">audit</code>,{' '}
+              <code className="text-accent-emerald">report</code>,{' '}
+              <code className="text-accent-emerald">correlate</code>,{' '}
+              <code className="text-accent-emerald">diff</code>,{' '}
+              <code className="text-accent-emerald">anchor</code>,{' '}
+              <code className="text-accent-emerald">sbom</code>). External human security review O-4
+              remains open before tagging formal v1.0 downloads.
             </p>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -199,10 +191,8 @@ make build
             copyText={sourceBuildCmd}
             footer={
               <p className="text-xs text-terminal-muted">
-                Includes <code className="text-terminal-ink">validate</code>,{' '}
-                <code className="text-terminal-ink">plan</code>,{' '}
-                <code className="text-terminal-ink">doctor</code>, and{' '}
-                <code className="text-terminal-ink">version</code>.
+                Builds all 12 CLI commands (<code className="text-terminal-ink">validate</code>{' '}
+                through <code className="text-terminal-ink">anchor</code>).
               </p>
             }
           >
@@ -231,26 +221,25 @@ make build
                     {RELEASE_META.snapshotMilestone} (<code className="text-accent-emerald">linux/amd64</code>)
                   </h3>
                   <p className="text-xs text-secondary">
-                    Older M1-A artifact (<code>version</code>, <code>validate</code>, <code>doctor</code>, <code>help</code> only)
+                    Archived M1-A binary (<code>version</code>, <code>validate</code>, <code>doctor</code>, <code>help</code> only)
                   </p>
                 </div>
               </div>
               <span className="rounded-full border border-warn/40 bg-warn/10 px-3 py-1 text-xs font-semibold text-accent-amber">
-                Unsigned, behind M1-E-R1
+                Archived M1-A snapshot
               </span>
             </div>
 
-            {/* Required Provenance Table */}
             <div className="surface-alt mt-5 overflow-hidden rounded-xl">
               <table className="w-full text-left text-xs">
                 <tbody className="divide-y divide-rule">
                   {[
-                    ['Milestone', 'M1-A (Accepted snapshot; behind M1-E-R1 source)'],
+                    ['Milestone', 'M1-A (Historical snapshot; behind current main CLI)'],
                     ['Source commit', `${RELEASE_META.commit} (${RELEASE_META.revisionFull})`],
                     ['Architecture', 'linux/amd64 (Linux 5.6+)'],
-                    ['Signature', 'Explicitly unsigned (signing arrives at M10)'],
-                    ['Qualification', 'M1-A unit/fuzz/import checks passed; M1-E-R1 qualification pending'],
-                    ['Production readiness', 'Not production-ready'],
+                    ['Signature', 'Explicitly unsigned archive snapshot'],
+                    ['Qualification', 'M1-A unit/fuzz/import checks passed; build main for full CLI'],
+                    ['Production readiness', 'Historical reference only'],
                   ].map(([k, v]) => (
                     <tr key={k}>
                       <th className="px-3.5 py-2 font-medium text-muted">{k}</th>
@@ -352,23 +341,23 @@ make build
                 <code className="text-accent-rose">windows/amd64</code>)
               </h3>
               <p className="mt-1 text-sm text-secondary">
-                Per <strong>ADR-0009</strong>, macOS and Windows are{' '}
-                <strong>compile-only</strong>. Only <code>version</code> and <code>help</code>{' '}
-                execute; <code>validate</code>, <code>plan</code>, and <code>doctor</code> fail
-                closed with <strong>Exit 6</strong> because <code>openat2</code> and{' '}
-                <code>RENAME_NOREPLACE</code> are unavailable.
+                Per <strong>ADR-0009</strong>, macOS and Windows run offline commands (<code>version</code>,{' '}
+                <code>sbom</code>, <code>help</code>), while <code>audit</code>,{' '}
+                <code>validate</code>, <code>plan</code>, and <code>doctor</code> fail closed with{' '}
+                <strong>Exit 6</strong> where Linux <code>openat2</code> / <code>RENAME_NOREPLACE</code>{' '}
+                are absent.
               </p>
             </div>
             <span className="rounded-full border border-danger/40 bg-danger/15 px-3 py-1 font-mono text-xs font-semibold text-accent-rose">
-              Exit 6 refusal
+              Exit 6 for Linux probes
             </span>
           </div>
 
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-warn/25 bg-warn/10 px-4 py-3 text-xs text-accent-amber">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Run InfraGuard inside a Linux 5.6+ VM or container on macOS/Windows hosts for{' '}
-              <code>validate</code>, <code>plan</code>, and <code>doctor</code>.
+              Run InfraGuard inside a Linux 5.6+ VM or container on macOS/Windows hosts for full{' '}
+              <code>audit</code> and <code>ext4</code> ledger storage.
             </span>
           </div>
         </motion.div>

@@ -8,48 +8,50 @@ import { usePageMeta } from '../hooks/usePageMeta';
 const SECURITY_PRINCIPLES = [
   {
     title: 'Authorization Is Separate from Configuration',
-    body: 'Valid YAML grants zero permission to contact private or active targets. Private baseline checks require an explicit grant record, time window, and approval document SHA-256.',
+    body: 'Valid YAML grants zero permission to contact private, active, or internal scopes. Private baseline and active checks require explicit grant windows and approval SHA-256 digests; active public scopes also enforce live _infraguard DNS TXT ownership proof.',
   },
   {
     title: 'Immutable Per-Run Binding (`authz.Run`)',
-    body: 'Every run opens an immutable Run handle (`authz.Open`) re-checking clock, expiry, and SHA-256 digests. A grant revocation, file edit, or clock rollback cancels running checks permanently.',
+    body: 'Every audit opens an immutable Run handle re-checking clock monotonicity, grant expiration, and file digests before each check. Revocation, edits, or clock rollbacks cancel running checks immediately.',
   },
   {
-    title: 'Tamper-Evident Hash-Chained Audit Ledger',
-    body: 'Within its documented threat model, the M1-E-R1 ledger detects partial post-run modification. It cannot stop a full rewrite by an attacker who controls storage until external anchoring (M10).',
+    title: 'Tamper-Evident ext4 Ledger & Off-Host Anchor',
+    body: 'Each run writes hash-chained events to `audit.jsonl` under Linux 5.6+ `openat2`/`renameat2` `ext4` storage. Because local hash chaining alone cannot defeat full-directory rewrites, `infraguard anchor` exports `ig-anchor-1` receipts off-host.',
   },
   {
-    title: 'Narrow Evidence & Bounded Redaction',
-    body: 'Evidence validation accepts named structured fields only (no raw response body dumps) and applies pattern/field-name redaction before persistence. Pattern-based redaction is a second layer and can miss unlabelled secrets.',
+    title: 'Bounded Evidence, Redaction & Prompt Quarantine',
+    body: 'Evidence checks reject unbounded dumps, mask credentials and AI keys (`sk-proj-*`, `sk-ant-*`, `hf_*`), and flag indirect prompt-injection text during correlation (`correlate`).',
   },
 ] as const;
 
 const DESIGN_LIMITATIONS = [
-  'Authorization is attested, not proven: a false declaration or forged approval document passes offline schema/digest checks.',
-  'DNS results rely on the configured or system resolver with no local DNSSEC validation; IP pinning is not domain ownership.',
-  'Only `baseline` activity can be authorized today (`validate`, `plan`). Active, passive, repository, AWS, and Kubernetes authorization remain unimplemented.',
-  'Storage and audit ledger libraries (M1-E-R1) are not yet wired into any CLI command (pending M1-D).',
-  'Crash qualification (process-kill) was tested on `ext4`; `ext2` and `ext3` share the filesystem magic check but are not independently crash-qualified.',
-  'Go runtime fatal traces bypass `output.Sink` redaction and may exit 2.',
+  'Authorization is attested, not proven: a false declaration or forged approval document stored with filesystem access passes offline digest verification.',
+  'Per-process rate limits apply per InfraGuard invocation; concurrent runs targeting the same host add up.',
+  'External binary adapters (`subfinder`, `amass`, `nmap`, `httpx`, `nuclei`, `gitleaks`) stay disabled until SHA-256 digests are pinned in `internal/sandbox/manifest.json` (`entries: []` by default) and user namespaces are available.',
+  'Cloud, Kubernetes, and host checks (`aws-*`, `k8s-*`, `docker-daemon`, `host-*`) evaluate exported offline JSON snapshots (`infra.snapshot_file`), degrading to `SKIPPED connector_unavailable` or `snapshot_stale` if missing or expired.',
+  'Durable `audit` storage was process-kill tested on `ext4`; hardware power-loss tests, full M7–M10 mutation depth, and external human security review (`O-4`) remain open prior to `v1.0`.',
+  'Go runtime fatal panics outside recovered handlers bypass `output.Sink` redaction and exit 2.',
 ] as const;
 
 export function SecurityPage() {
   usePageMeta({
     title: 'Security & Threat Model: InfraGuard',
     description:
-      'InfraGuard authorization vs. configuration model, execution binding, audit ledger threat model, known limitations, and vulnerability reporting policy.',
+      'InfraGuard authorization vs. configuration model, netguard pinning, ext4 audit anchoring, prompt-injection controls, and open pre-v1.0 gates.',
   });
 
   return (
     <div>
       <PageHeader
         breadcrumb="Security"
+        eyebrow="Authorization, Containment & Open v1.0 Gates"
+        eyebrowTone="emerald"
         title="Why Trust InfraGuard and Its Exact Limits"
-        description="Honest threat-model boundaries: what InfraGuard enforces by construction, and what it explicitly does not solve."
+        description="Honest threat-model boundaries matching docs/LIMITATIONS.md: what InfraGuard enforces by construction, and what stays explicitly out of scope."
         aside={
           <Link
             to="/architecture"
-            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45"
+            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45 active:scale-[0.97]"
           >
             <span>Inspect Trust Pipeline</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -62,9 +64,9 @@ export function SecurityPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-5 md:grid-cols-2">
             {SECURITY_PRINCIPLES.map((p) => (
-              <div key={p.title} className="surface-card rounded-2xl p-6">
+              <div key={p.title} className="surface-card cut-panel p-6">
                 <div className="flex items-center gap-2.5 font-display text-lg font-bold text-primary">
-                  <ShieldCheck className="h-5 w-5 shrink-0 text-accent-emerald" />
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-accent-emerald" aria-hidden="true" />
                   <span>{p.title}</span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-secondary">{p.body}</p>
@@ -84,7 +86,7 @@ export function SecurityPage() {
             eyebrow="AUTHORIZATION-MODEL"
             eyebrowTone="cyan"
             title="Activity & Network Authorization Matrix"
-            description="A configuration without the authorization required for its activity and network refuses to run."
+            description="Every target class and activity binds to explicit authorization requirements before sockets or snapshots open."
           />
 
           <div className="surface-card mt-8 overflow-hidden rounded-2xl">
@@ -104,13 +106,7 @@ export function SecurityPage() {
                       <td className="px-5 py-3.5 font-semibold text-primary">{row.activity}</td>
                       <td className="px-5 py-3.5 font-mono text-secondary">{row.network}</td>
                       <td className="px-5 py-3.5">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            row.state.startsWith('Implemented')
-                              ? 'bg-accent/15 text-accent-emerald'
-                              : 'surface-alt text-accent-cyan'
-                          }`}
-                        >
+                        <span className="inline-block rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent-emerald">
                           {row.state}
                         </span>
                       </td>
@@ -130,8 +126,8 @@ export function SecurityPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <SectionHeader
-                title="Documented Limitations and Unresolved Risks"
-                description="Explicit constraints recorded across M0, M1-A, M1-B, and M1-E."
+                title="Documented Limitations and Open Pre-v1.0 Risks"
+                description="Explicit constraints tracked in docs/LIMITATIONS.md before formal v1.0 release."
               />
               <ul className="mt-6 space-y-3">
                 {DESIGN_LIMITATIONS.map((lim) => (
@@ -147,23 +143,22 @@ export function SecurityPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="surface-card rounded-2xl p-6">
+              <div className="surface-card cut-panel p-6">
                 <div className="flex items-center gap-2 text-xs font-semibold text-accent-rose">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   <span>Vulnerability Disclosure (SECURITY.md)</span>
                 </div>
                 <h3 className="mt-3 font-display text-xl font-bold text-primary">
-                  Pre-Publication Security Policy
+                  Pre-v1.0 Security Policy
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-secondary">
-                  InfraGuard is in pre-release development with no released or supported software
-                  yet. GitHub private vulnerability reporting (Decision O-2) will be enabled before
-                  public release.
+                  InfraGuard CLI on main is a pre-v1.0 candidate awaiting external security review
+                  (O-4). GitHub private vulnerability reporting (Decision O-2) gates public release.
                 </p>
 
                 <div className="surface-alt mt-4 space-y-2 rounded-xl p-4 text-xs text-secondary">
                   <div className="flex items-center gap-2 font-semibold text-primary">
-                    <Lock className="h-3.5 w-3.5 text-accent-amber" />
+                    <Lock className="h-3.5 w-3.5 text-accent-amber" aria-hidden="true" />
                     <span>Disclosure Rules</span>
                   </div>
                   <p>

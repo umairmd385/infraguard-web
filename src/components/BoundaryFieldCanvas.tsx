@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { usePortalMode } from '../context/usePortalMode';
 
 const CELL_W = 14;
 const CELL_H = 22;
@@ -7,7 +6,6 @@ const GLYPHS = ['.', ':', '+', '=', '#', '@', '|', '-'] as const;
 
 export function BoundaryFieldCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { isM10Preview } = usePortalMode();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -79,7 +77,7 @@ export function BoundaryFieldCanvas() {
 
           if (c === gateCol) {
             ctx.globalAlpha = 0.28 * fadeRight;
-            ctx.fillStyle = isM10Preview ? palette.cloud : palette.accent;
+            ctx.fillStyle = palette.accent;
             ctx.fillText('|', x, y);
             continue;
           }
@@ -87,24 +85,10 @@ export function BoundaryFieldCanvas() {
           const phase = (c + rowOffset - Math.floor(step * 0.35)) % 17;
           const seed = Math.abs(Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233));
 
-          if (c > gateCol && !isM10Preview && seed > 0.28) {
-            // In M1-E-R1, only deterministic offline symbols appear past the gate
-            if (r % 3 === 0 && (c - gateCol) % 4 === 0) {
-              ctx.globalAlpha = 0.14 * fadeRight;
-              ctx.fillStyle = palette.muted;
-              ctx.fillText('.', x, y);
-            }
-            continue;
-          }
-
           if (phase === 0 && seed > 0.42) {
             ctx.globalAlpha = (c < gateCol ? 0.24 : 0.32) * fadeRight;
             ctx.fillStyle =
-              c === gateCol - 1 && r % 5 === 2
-                ? palette.danger
-                : isM10Preview
-                  ? palette.cloud
-                  : palette.accent;
+              c === gateCol - 1 && r % 5 === 2 ? palette.danger : palette.accent;
             ctx.fillText(GLYPHS[(r + c) % 4 + 2], x, y);
           } else if (seed > 0.68) {
             ctx.globalAlpha = 0.12 * fadeRight;
@@ -148,7 +132,7 @@ export function BoundaryFieldCanvas() {
       observer.disconnect();
       io.disconnect();
     };
-  }, [isM10Preview]);
+  }, []);
 
   return (
     <canvas

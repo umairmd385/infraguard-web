@@ -21,14 +21,14 @@ export function PlaygroundPage() {
         eyebrow="Interactive Sandbox · Zero Network Requests"
         eyebrowTone="cyan"
         title="Configuration Playground & Refusal Simulator"
-        description="Experiment with YAML v1 scope, authorization rules, and M1-A refusal behavior locally in your browser."
+        description="Experiment with YAML v1 scope, active/cloud/cluster grants, SSRF denylists, and fail-closed exit precedence locally in your browser."
         aside={
           <Link
             to="/downloads"
-            className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold active:scale-[0.97]"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>Get Binary Snapshot</span>
+            <span>Build &amp; Install CLI</span>
           </Link>
         }
       />

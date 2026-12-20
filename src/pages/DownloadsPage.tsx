@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { AlertTriangle, Terminal, ExternalLink, ShieldAlert } from 'lucide-react';
-import { PRODUCT_STATUS, RELEASE_META } from '../data/infraguard';
+import { RELEASE_META } from '../data/infraguard';
 import { BrandLogo } from '../components/BrandLogo';
 import { BinaryDownloadsPanel } from '../components/setup/BinaryDownloadsPanel';
 import { ExitCodeMatrix } from '../components/setup/ExitCodeMatrix';
@@ -12,14 +12,14 @@ export function DownloadsPage() {
   usePageMeta({
     title: 'Downloads & Provenance: InfraGuard',
     description:
-      'Download the verified M1-A Linux amd64 pre-release binary snapshot, inspect SHA-256 digests, build M1-E-R1 from source, and verify ADR-0012 trusted directory setup.',
+      'Build InfraGuard (Pre-v1.0 CLI) from main, verify CycloneDX 1.5 SBOMs and ig-anchor-1 receipts, configure ADR-0012 trusted directories, or inspect legacy snapshots.',
   });
 
-  const doctorCmd = 'env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG infraguard doctor';
+  const doctorCmd = 'env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG ./bin/infraguard doctor';
 
   const trustedDirCmd = `install -d -m 700 "$HOME/infraguard-config"
-install -m 600 example.yaml "$HOME/infraguard-config/example.yaml"
-env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG infraguard validate --config "$HOME/infraguard-config/example.yaml"`;
+install -m 600 docs/examples/public-baseline.yaml "$HOME/infraguard-config/example.yaml"
+env -u SSL_CERT_FILE -u SSL_CERT_DIR -u GODEBUG ./bin/infraguard validate --config "$HOME/infraguard-config/example.yaml"`;
 
   const buildFromSourceCmd = `git clone ${RELEASE_META.repoUrl}.git
 cd infraguard
@@ -31,10 +31,10 @@ make build
     <div className="pb-24">
       <PageHeader
         breadcrumb="Downloads"
-        eyebrow={`Artifact Provenance · Repo at ${RELEASE_META.currentMilestone}`}
+        eyebrow={`Install & Provenance · Repo at ${RELEASE_META.currentMilestone}`}
         eyebrowTone="emerald"
         title="Downloads & Artifact Verification"
-        description="Inspect source commit provenance, SHA-256 digests, and known limitations. Pre-built artifacts below correspond to the accepted M1-A Linux amd64 snapshot."
+        description="Build the full 12-command Pre-v1.0 CLI from main, emit CycloneDX 1.5 SBOMs offline, verify ig-anchor-1 ledger proofs, or inspect the archived M1-A binary snapshot."
         aside={
           <div className="code-surface flex items-center gap-4 rounded-2xl p-4">
             <BrandLogo className="h-14 w-14 shrink-0" />
@@ -79,12 +79,12 @@ make build
           <div className="flex items-start gap-2.5 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-xs leading-relaxed text-accent-amber">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              <strong>Pre-Release Status ({PRODUCT_STATUS.currentMilestone}):</strong>{' '}
-              {PRODUCT_STATUS.productionReady ? 'Production-ready.' : 'Not production-ready.'} The
-              bundled binary is an unsigned <strong>M1-A</strong> snapshot (<code>version</code>,{' '}
-              <code>validate</code>, <code>doctor</code>, <code>help</code>). Build from source for{' '}
-              <strong>M1-B</strong> (<code>plan</code>) and{' '}
-              <strong>{PRODUCT_STATUS.currentMilestone}</strong> ({PRODUCT_STATUS.libraryQualificationStatus}).
+              <strong>Pre-v1.0 Release Status:</strong> All 12 CLI commands are implemented on{' '}
+              <code>main</code> (<code>audit</code>, <code>report</code>, <code>correlate</code>,{' '}
+              <code>diff</code>, <code>anchor</code>, <code>sbom</code>, <code>validate</code>,{' '}
+              <code>plan</code>, <code>doctor</code>). Build from source for the full binary while
+              external security review (<code>O-4</code>) and power-loss crash tests complete before
+              tagging <code>v1.0</code>.
             </span>
           </div>
         </motion.div>
@@ -179,8 +179,8 @@ make build
               <div className="surface-alt mt-4 flex items-start gap-2 rounded-xl p-3 text-xs text-secondary">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-amber" />
                 <span>
-                  Known limitations: unsigned snapshot; Linux 5.6+ required; arm64 runtime
-                  qualification pending.
+                  Pre-v1.0 gates: Linux 5.6+ ext4 required for durable audit runs; O-4 external
+                  human review and hardware power-loss tests remain open prior to v1.0 tag.
                 </span>
               </div>
             </div>

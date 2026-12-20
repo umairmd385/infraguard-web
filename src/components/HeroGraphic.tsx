@@ -1,33 +1,26 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Terminal, CheckCircle2, Lock, Cpu, FileCheck2, ShieldAlert } from 'lucide-react';
 import { CopyButton } from './ui/CopyButton';
 import { usePortalMode } from '../context/usePortalMode';
 
 type Mode =
-  | 'doctor'
-  | 'validate'
+  | 'audit'
   | 'plan'
-  | 'version'
-  | 'run'
+  | 'correlate'
   | 'diff'
-  | 'verify'
+  | 'anchor'
+  | 'doctor'
   | 'env-refusal';
 type GateStage = 'b7' | 'b1' | 'core' | 'sink';
 
-const BASE_CLI_TABS: { id: Mode; label: string }[] = [
-  { id: 'doctor', label: 'doctor' },
-  { id: 'validate', label: 'validate' },
+const CLI_TABS: { id: Mode; label: string }[] = [
+  { id: 'audit', label: 'audit' },
   { id: 'plan', label: 'plan' },
-  { id: 'version', label: 'version' },
-];
-
-const M10_CLI_TABS: { id: Mode; label: string }[] = [
-  { id: 'doctor', label: 'doctor' },
-  { id: 'plan', label: 'plan' },
-  { id: 'run', label: 'run' },
+  { id: 'correlate', label: 'correlate' },
   { id: 'diff', label: 'diff' },
-  { id: 'verify', label: 'verify' },
+  { id: 'anchor', label: 'anchor' },
+  { id: 'doctor', label: 'doctor' },
 ];
 
 const TERMINAL_MODES: Record<
@@ -41,43 +34,16 @@ const TERMINAL_MODES: Record<
     lines: { text: string; tone: 'ok' | 'muted' | 'accent' | 'warn' | 'err' }[];
   }
 > = {
-  doctor: {
-    cmd: './bin/infraguard doctor',
+  audit: {
+    cmd: './bin/infraguard audit --config "$HOME/infraguard-config/prod.yaml"',
     exitCode: 0,
-    badge: 'KERNEL PROBE',
-    activeGates: ['b7', 'core'],
-    lines: [
-      { text: 'ok   platform: linux/amd64', tone: 'ok' },
-      { text: 'ok   openat2 without symlinks: available', tone: 'ok' },
-      { text: 'ok   rename without replace: available', tone: 'ok' },
-      { text: 'ok   file ownership and mode: available', tone: 'ok' },
-      { text: 'external dependencies: none declared, none executed', tone: 'muted' },
-      { text: 'scope: probes ran in a temporary directory only', tone: 'muted' },
-      {
-        text: 'not qualified by doctor: external scanner sandbox (M3-S)',
-        tone: 'warn',
-      },
-    ],
-  },
-  validate: {
-    cmd: './bin/infraguard validate --config "$HOME/infraguard-config/example.yaml"',
-    exitCode: 0,
-    badge: 'STRICT SCHEMA',
+    badge: 'M10 NETGUARD + SANDBOX',
     activeGates: ['b7', 'b1', 'core', 'sink'],
     lines: [
-      {
-        text: 'configuration valid: activity=baseline network=public domains=1 cidrs=0 modules=dns,email,tls,http',
-        tone: 'ok',
-      },
-      {
-        text: 'authorization: no grant required; permission rests on your declared scope',
-        tone: 'accent',
-      },
-      {
-        text: 'Not verified: domain control, destination addresses, resolver, reachability.',
-        tone: 'muted',
-      },
-      { text: 'No assessment was performed; this build cannot perform one.', tone: 'warn' },
+      { text: 'authz.Watch active: grant GR-2026-019 verified (SHA-256 matched)', tone: 'ok' },
+      { text: 'netguard: pinned dns=192.0.2.14, IMDS blocked, budget=2req/s', tone: 'accent' },
+      { text: 'modules: dns,email,tls,http + cloud/k8s JSON snapshot complete=0.97', tone: 'ok' },
+      { text: 'ext4 store: sealed 418 hash-chained events in audit.jsonl + report.json', tone: 'muted' },
     ],
   },
   plan: {
@@ -89,62 +55,61 @@ const TERMINAL_MODES: Record<
       { text: 'PLAN ONLY: nothing was contacted and no name was resolved', tone: 'accent' },
       { text: 'project example-audit environment production', tone: 'muted' },
       { text: 'run activity=baseline network=public modules=dns,email,tls,http', tone: 'ok' },
-      { text: 'target domain example.com', tone: 'ok' },
-      { text: 'limit concurrency=2 max_targets=100 tcp_per_second=2 http_per_second=2', tone: 'muted' },
-      { text: 'policy fail_on=high min_confidence=medium min_conclusive_ratio=0.8', tone: 'muted' },
+      { text: 'target domain example.com · limits concurrency=2 tcp=2/s http=2/s', tone: 'ok' },
+      { text: 'policy fail_on=high min_confidence=medium min_conclusive_ratio=0.80', tone: 'muted' },
     ],
   },
-  version: {
-    cmd: './bin/infraguard version',
+  correlate: {
+    cmd: './bin/infraguard correlate --reports aws/report.json,k8s/report.json,host/report.json',
     exitCode: 0,
-    badge: 'BUILD INFO',
-    activeGates: ['b7', 'core'],
-    lines: [
-      {
-        text: 'infraguard dev revision=8c355c4a017f9eaed5a88dd887df4efee11725f6 go1.27.4 linux/amd64',
-        tone: 'accent',
-      },
-      { text: 'binary imports: no net, no crypto/tls, no os/exec', tone: 'ok' },
-      {
-        text: 'sha256: c66b3701d208560bfa29b304764872fae7b860253997c6a8a735d00739c4620b',
-        tone: 'muted',
-      },
-    ],
-  },
-  run: {
-    cmd: './bin/infraguard run --config "$HOME/infraguard-config/prod.yaml"',
-    exitCode: 0,
-    badge: 'M10 NETGUARD + SANDBOX',
+    badge: 'ATTACK-PATH CHOKEPOINTS',
     activeGates: ['b7', 'b1', 'core', 'sink'],
     lines: [
-      { text: 'authz.Watch active: grant GR-2026-019 verified (SHA-256 matched)', tone: 'ok' },
-      { text: 'netguard: pinned dns=192.0.2.14, blocked IMDS=8, budget=2req/s', tone: 'accent' },
-      { text: 'sandbox(M3-S): dnsx + tlsx isolated via seccomp + read-only rootfs', tone: 'ok' },
-      { text: 'modules(M7-M9): aws-iam(ro) k8s-rbac(ro) docker-cis -> conclusive=0.97', tone: 'ok' },
-      { text: 'audit(M1-E): sealed 418 hash-chained events -> root 9f4e...d12a', tone: 'muted' },
+      { text: 'chains: 2 multi-hop paths linked across edge, IAM, and EKS workloads', tone: 'accent' },
+      { text: 'chokepoint #1: remove PassRole + enable IMDSv2 breaks both critical paths', tone: 'ok' },
+      { text: 'ai-surface: flagged exposed vector/inference port 6333 on node-pool-b', tone: 'warn' },
+      { text: 'sanitized: 1 untrusted prompt-injection string quarantined in findings', tone: 'muted' },
     ],
   },
   diff: {
-    cmd: './bin/infraguard diff --from run-1042 --to run-1043',
+    cmd: './bin/infraguard diff --previous old/report.json --current new/report.json',
     exitCode: 5,
-    badge: 'M6 STATE DIFF',
+    badge: 'CONSERVATIVE DIFF',
     activeGates: ['b7', 'core', 'sink'],
     lines: [
       { text: 'delta: +1 Kubernetes violation (ingress-proxy hostNetwork: true)', tone: 'err' },
       { text: 'delta: -1 TLS weakness (api.example.com upgraded to TLS 1.3 ALPN)', tone: 'ok' },
       { text: 'preserved incomplete(S20): legacy.example.com DNSSEC probe timed out', tone: 'warn' },
-      { text: 'conclusive ratio: 0.97 >= 0.80, policy threshold exit=5', tone: 'accent' },
+      { text: 'conclusive ratio: 0.97 >= 0.80 · policy threshold hit exit=5', tone: 'accent' },
     ],
   },
-  verify: {
-    cmd: './bin/infraguard verify --bundle infraguard-v1.0.0.tar.gz.sig --sbom spdx.json',
+  anchor: {
+    cmd: './bin/infraguard anchor --dir ./reports --run 0123456789abcdef0123456789abcdef --verify run-anchor.json',
     exitCode: 0,
-    badge: 'M10 COSIGN + SBOM',
+    badge: 'OFF-HOST IG-ANCHOR-1',
     activeGates: ['b7', 'b1', 'core', 'sink'],
     lines: [
-      { text: 'cosign: keyless OIDC workflow signature verified intact', tone: 'ok' },
-      { text: 'sbom: SPDX 2.3 digest matched 3 direct deps + zero banned imports', tone: 'ok' },
-      { text: 'audit ledger anchor: external timestamp proof verified', tone: 'accent' },
+      { text: 'ledger: audit.jsonl hash chain 001..418 matches report.json SHA-256', tone: 'ok' },
+      { text: 'receipt: off-host ig-anchor-1 digest proof verified intact', tone: 'accent' },
+      { text: 'sbom: CycloneDX 1.5 license check available offline via `infraguard sbom`', tone: 'muted' },
+    ],
+  },
+  doctor: {
+    cmd: './bin/infraguard doctor',
+    exitCode: 0,
+    badge: 'KERNEL & MANIFEST PROBE',
+    activeGates: ['b7', 'core'],
+    lines: [
+      { text: 'ok   platform: linux/amd64 · kernel openat2 + renameat2 available', tone: 'ok' },
+      { text: 'ok   ext4 safe store & trusted directory semantics ready', tone: 'ok' },
+      {
+        text: 'manifest: internal/sandbox/manifest.json has 0 pinned external binaries (default)',
+        tone: 'warn',
+      },
+      {
+        text: 'scope: temporary directory probes only; no unverified binary was executed',
+        tone: 'muted',
+      },
     ],
   },
   'env-refusal': {
@@ -171,14 +136,12 @@ const TERMINAL_MODES: Record<
 };
 
 export function HeroGraphic() {
+  const shouldReduceMotion = useReducedMotion();
   const { isM10Preview } = usePortalMode();
-  const [selectedMode, setSelectedMode] = useState<Mode>('doctor');
-  const tabs = isM10Preview ? M10_CLI_TABS : BASE_CLI_TABS;
-  const mode: Mode =
-    !isM10Preview && (selectedMode === 'run' || selectedMode === 'diff' || selectedMode === 'verify')
-      ? 'doctor'
-      : selectedMode;
+  const [mode, setMode] = useState<Mode>('audit');
   const active = TERMINAL_MODES[mode];
+  const displayBadge =
+    mode === 'audit' && !isM10Preview ? 'NETGUARD + SANDBOX' : active.badge;
   const gateOpen = (g: GateStage) => active.activeGates.includes(g);
   const busStroke = active.isRefusal
     ? 'var(--color-terminal-danger)'
@@ -190,26 +153,26 @@ export function HeroGraphic() {
     {
       id: 'b7',
       x: 20,
-      label: isM10Preview ? '01 Host + Net' : '01 Env Scrub',
-      sub: active.isRefusal ? 'B7 HALTED' : isM10Preview ? 'seccomp' : 'kernel 5.6+',
+      label: '01 Host + Env',
+      sub: active.isRefusal ? 'B7 HALTED' : 'openat2',
     },
     {
       id: 'b1',
       x: 152,
-      label: isM10Preview ? '02 Grant Lease' : '02 SafeDir Walk',
-      sub: isM10Preview ? 'SHA-256' : 'openat2',
+      label: '02 Authz Lease',
+      sub: 'SHA-256',
     },
     {
       id: 'core',
       x: 284,
-      label: isM10Preview ? '03 Exec Engine' : '03 Authz FSM',
-      sub: active.isRefusal ? 'blocked' : isM10Preview ? 'pinned' : '0 net calls',
+      label: '03 NetGuard',
+      sub: active.isRefusal ? 'blocked' : 'DNS pinned',
     },
     {
       id: 'sink',
       x: 416,
-      label: isM10Preview ? '04 Hash Ledger' : '04 Safe Sink',
-      sub: isM10Preview ? 'diff + WAL' : 'redact + cap',
+      label: '04 ext4 Ledger',
+      sub: 'audit.jsonl',
     },
   ];
 
@@ -229,11 +192,11 @@ export function HeroGraphic() {
               aria-hidden="true"
               className={`h-1.5 w-1.5 rounded-full ${active.isRefusal ? 'bg-danger' : 'bg-accent'}`}
             />
-            <span>{active.badge}</span>
+            <span>{displayBadge}</span>
           </div>
 
           <div
-            className={`tabular-nums absolute right-4 top-2.5 flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-xs ${
+            className={`tabular-nums absolute right-4 top-2.5 flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold ${
               active.exitCode === 0
                 ? 'border-accent/35 bg-accent/10 text-terminal-accent'
                 : 'border-danger/45 bg-danger/15 text-terminal-danger'
@@ -244,7 +207,9 @@ export function HeroGraphic() {
             ) : (
               <Lock className="h-3 w-3 text-terminal-accent" aria-hidden="true" />
             )}
-            <span>EXIT {active.exitCode}</span>
+            <span>
+              EXIT <code className="font-mono">{active.exitCode}</code>
+            </span>
           </div>
 
           <svg
@@ -270,9 +235,13 @@ export function HeroGraphic() {
               y2="43"
               stroke={busStroke}
               strokeWidth="2"
-              initial={{ pathLength: 0 }}
+              initial={shouldReduceMotion ? false : { pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
+              }
             />
             {active.isRefusal && (
               <line
@@ -341,17 +310,15 @@ export function HeroGraphic() {
         <div className="code-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <Terminal className="h-3.5 w-3.5 text-terminal-accent" aria-hidden="true" />
-            <span className="text-xs font-medium text-terminal-muted">
-              {isM10Preview ? 'M10 CLI (Preview)' : 'Implemented CLI'}
-            </span>
+            <span className="text-xs font-medium text-terminal-muted">Complete CLI</span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <div
               role="tablist"
               aria-label="CLI command preview"
-              className="flex items-center gap-1 rounded border border-rule-code bg-terminal-canvas p-0.5"
+              className="flex flex-wrap items-center gap-1 rounded border border-rule-code bg-terminal-canvas p-0.5"
             >
-              {tabs.map((tab) => {
+              {CLI_TABS.map((tab) => {
                 const isSelected = mode === tab.id;
                 return (
                   <button
@@ -359,8 +326,8 @@ export function HeroGraphic() {
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    onClick={() => setSelectedMode(tab.id)}
-                    className={`relative z-10 whitespace-nowrap rounded px-2 py-1 font-mono text-xs transition-colors ${
+                    onClick={() => setMode(tab.id)}
+                    className={`relative z-10 whitespace-nowrap rounded px-2 py-1 font-mono text-xs transition-[transform,color] duration-150 ease-out active:scale-[0.97] ${
                       isSelected
                         ? 'font-semibold text-terminal-accent'
                         : 'text-terminal-muted hover:text-terminal-ink'
@@ -380,9 +347,9 @@ export function HeroGraphic() {
             </div>
             <button
               type="button"
-              onClick={() => setSelectedMode('env-refusal')}
+              onClick={() => setMode('env-refusal')}
               aria-pressed={mode === 'env-refusal'}
-              className={`whitespace-nowrap rounded border px-2 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded border px-2 py-1 text-xs font-medium transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.97] ${
                 mode === 'env-refusal'
                   ? 'border-danger/50 bg-danger/20 font-semibold text-terminal-danger'
                   : 'border-rule-code bg-terminal-canvas text-terminal-danger hover:border-danger/45'
@@ -404,10 +371,14 @@ export function HeroGraphic() {
           <AnimatePresence mode="wait">
             <motion.div
               key={mode}
-              initial={{ opacity: 0, y: 4 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
+              }
               className="space-y-1.5"
             >
               {active.lines.map((line, idx) => {
@@ -425,9 +396,11 @@ export function HeroGraphic() {
                 return (
                   <motion.div
                     key={line.text}
-                    initial={{ opacity: 0, x: -4 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, x: -4 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.025, duration: 0.18 }}
+                    transition={
+                      shouldReduceMotion ? { duration: 0 } : { delay: idx * 0.04, duration: 0.18 }
+                    }
                     className={color}
                   >
                     {line.text}
@@ -444,28 +417,28 @@ export function HeroGraphic() {
           <div className="px-3 py-2.5">
             <div className="flex items-center justify-center gap-1 text-xs text-terminal-muted">
               <Cpu className="h-3 w-3 text-terminal-accent" aria-hidden="true" />
-              <span>{isM10Preview ? 'Containment' : 'Syscall Lock'}</span>
+              <span>Containment</span>
             </div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-terminal-ink">
-              {isM10Preview ? 'seccomp + openat2' : 'openat2'}
+            <div className="mt-0.5 text-xs font-semibold text-terminal-ink">
+              <code>openat2</code> + NetNS
             </div>
           </div>
           <div className="px-3 py-2.5">
             <div className="flex items-center justify-center gap-1 text-xs text-terminal-muted">
               <FileCheck2 className="h-3 w-3 text-terminal-cloud" aria-hidden="true" />
-              <span>{isM10Preview ? 'Provenance' : 'Fuzz Tested'}</span>
+              <span>Supply Chain</span>
             </div>
-            <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-terminal-ink">
-              {isM10Preview ? 'Signed + SBOM' : '26.8M+ runs'}
+            <div className="mt-0.5 text-xs font-semibold text-terminal-ink">
+              CycloneDX 1.5
             </div>
           </div>
           <div className="px-3 py-2.5">
             <div className="flex items-center justify-center gap-1 text-xs text-terminal-muted">
               <CheckCircle2 className="h-3 w-3 text-terminal-accent" aria-hidden="true" />
-              <span>{isM10Preview ? 'NetGuard Policy' : 'Traffic Today'}</span>
+              <span>Audit Proof</span>
             </div>
-            <div className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-terminal-ink">
-              {isM10Preview ? 'Pinned + Rated' : 'Zero Network'}
+            <div className="mt-0.5 text-xs font-semibold text-terminal-ink">
+              <code>ig-anchor-1</code>
             </div>
           </div>
         </div>

@@ -143,39 +143,58 @@ test.describe('Interactive features and playground security isolation', () => {
     page,
   }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: 'plan' }).click();
+    await page.getByRole('tab', { name: 'plan', exact: true }).click();
     await expect(page.getByText('PLAN ONLY: nothing was contacted')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'audit', exact: true }).click();
+    await expect(page.getByText(/NETGUARD \+ SANDBOX/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Refusal example' }).click();
     await expect(page.getByText('B7 REFUSAL EXAMPLE')).toBeVisible();
     await expect(page.getByText(/EXIT 6/)).toBeVisible();
   });
 
-  test('M10 Roadmap Preview toggle unlocks full roadmap telemetry, diff view, and preserves truthful toggle-back', async ({
+  test('roadmap shows complete CLI status and playground supports cloud/k8s presets', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('group', { name: 'Portal roadmap view mode' }).getByRole('button', { name: 'M10 Preview' }).click();
-
-    await expect(page.getByText('M10 Roadmap Preview Mode:')).toBeVisible();
-    await page.getByRole('tab', { name: 'run' }).click();
-    await expect(page.getByText(/M10 NETGUARD \+ SANDBOX/)).toBeVisible();
-    await page.waitForTimeout(500);
-
-    const shotM10 = savePath('home-desktop-m10-preview.png');
-    if (shotM10) await page.screenshot({ path: shotM10, fullPage: false });
-
     await page.goto('/roadmap', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText('100%', { exact: true })).toBeVisible();
+    await expect(page.getByText('100% CLI', { exact: true })).toBeVisible();
     await expect(page.getByText(/M6 Run-to-Run State Diff/)).toBeVisible();
 
     await page.goto('/playground', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /M7 AWS Read-Only/i }).click();
     await expect(page.getByText('[dns, tls, aws-iam]')).toBeVisible();
+  });
 
-    await page.getByRole('group', { name: 'Portal roadmap view mode' }).getByRole('button', { name: 'M1-E-R1' }).click();
-    await expect(page.getByText('M10 Roadmap Preview Mode:')).toHaveCount(0);
+  test('attack path visualizer applies chokepoint and isolates downstream risks', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: /Apply Fix:/i }).click();
+    await expect(page.getByText(/downstream hops isolated immediately/i)).toBeVisible();
+  });
+
+  test('landing topology toggle, platform pillars, role tabs, and agent view work', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    await page.getByRole('tab', { name: 'Without InfraGuard', exact: true }).click();
+    await expect(page.getByText('WARN=UNCONTAINED_PATH')).toBeVisible();
+    await page.getByRole('tab', { name: 'With InfraGuard', exact: true }).click();
+    await expect(page.getByText('DECISION=ALLOW_PINNED')).toBeVisible();
+
+    await page.getByRole('tab', { name: /CONTAINED EGRESS & SANDBOX/i }).click();
+    await expect(page.getByText('R1–R3 CONTAINMENT')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Cloud & K8s', exact: true }).click();
+    await expect(page.getByText('None (JSON)')).toBeVisible();
+
+    await page.getByRole('button', { name: /Agent \/ llms\.txt/i }).click();
+    await expect(page.getByRole('heading', { name: 'InfraGuard Agent Specification' })).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Human View', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Find the path\./i })).toBeVisible();
   });
 
   test('product dropdown and mobile navigation work', async ({ page }) => {
@@ -221,7 +240,9 @@ test.describe('Interactive features and playground security isolation', () => {
     await expect(page.getByText(/address is a blocked cloud endpoint/i).first()).toBeVisible();
 
     await page.getByLabel('assessment.activity').selectOption('active');
-    await expect(page.getByText(/is not available in this build/i).first()).toBeVisible();
+    await expect(page.getByLabel('authorization.grants_file')).toBeVisible();
+    await page.getByLabel('authorization.grants_file').fill('');
+    await expect(page.getByText(/requires safe grants_file/i).first()).toBeVisible();
 
     await page.getByRole('button', { name: /Public Baseline/i }).click();
     const downloadPromise = page.waitForEvent('download');
@@ -236,9 +257,9 @@ test.describe('Interactive features and playground security isolation', () => {
     page,
   }) => {
     await page.goto('/downloads', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: /M1-A Snapshot/i }).click();
-    await expect(page.getByText('Explicitly unsigned (signing arrives at M10)')).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'Not production-ready' })).toBeVisible();
+    await page.getByRole('tab', { name: /M1-A Legacy Snapshot/i }).click();
+    await expect(page.getByText('Explicitly unsigned archive snapshot')).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Historical reference only' })).toBeVisible();
 
     await page.goto('/docs', { waitUntil: 'domcontentloaded' });
     await page.getByRole('link', { name: /Trusted Directories \(ADR-0012\)/i }).click();

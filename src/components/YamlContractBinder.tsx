@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { usePortalMode } from '../context/usePortalMode';
 
 interface ContractClause {
   id: string;
@@ -39,11 +38,11 @@ const CONTRACT_CLAUSES: ContractClause[] = [
     indent: 1,
     lineY: 96,
     pkg: 'internal/authz',
-    gate: 'M1-B / M10 Preview',
+    gate: 'M1-B / Full CLI',
     title: 'Explicit activity gate separated from passive config parsing',
     guarantee:
-      'Only declared activities supported by the running milestone compile into an immutable ExecutionPlan. Unqualified modes abort prior to initialization.',
-    refusalRule: 'Exit 6 in M1-E-R1 for active, passive, or repository modes until M2+ qualification.',
+      'Compiles declared baseline, passive, active, repository, cloud, kubernetes, or host checks into an immutable ExecutionPlan tied to grant and TXT verification rules.',
+    refusalRule: 'Exit 3 when private, active, cloud, or kubernetes scopes lack an explicit grant match.',
     tone: 'cloud',
   },
   {
@@ -53,11 +52,11 @@ const CONTRACT_CLAUSES: ContractClause[] = [
     indent: 1,
     lineY: 132,
     pkg: 'internal/authz',
-    gate: 'M1-B Accepted',
-    title: 'Public scope vs. explicit private-network grant boundary',
+    gate: 'M1-B / R1–R3',
+    title: 'Public scope vs. explicit grant & DNS TXT control boundary',
     guarantee:
-      'Public targets bind solely to public DNS/TLS/HTTP baseline metadata. Private RFC1918 CIDRs or internal namespaces require an external grant file checksum match.',
-    refusalRule: 'Exit 6 if network: private lacks valid grants_file and grant_id.',
+      'Public baselines bind strictly to canonical edge metadata, while private networks require grant digests and active public scopes enforce live _infraguard DNS TXT ownership proof.',
+    refusalRule: 'Exit 3 if network: private lacks valid grants_file and grant_id or active TXT proof fails.',
     tone: 'warn',
   },
   {
@@ -80,18 +79,17 @@ const CONTRACT_CLAUSES: ContractClause[] = [
     yamlLine: 'modules: [dns, email, tls, http]',
     indent: 1,
     lineY: 228,
-    pkg: 'internal/planner',
-    gate: 'M1-B Accepted',
-    title: 'Allow-listed native & planned module selection',
+    pkg: 'internal/planner + netguard',
+    gate: 'M1–M10 Pipeline',
+    title: 'Allow-listed native, sandbox, and snapshot modules',
     guarantee:
-      'Empty module arrays, duplicate adapters, or out-of-scope modules fail schema compilation. The binary enforces 0 net / 0 exec imports in offline releases.',
+      'Empty module arrays, duplicate adapters, or out-of-scope modules fail schema compilation. Network modules route through netguard DNS pinning; cloud/cluster checks read verified JSON snapshots.',
     refusalRule: 'Exit 2 if module list is empty or contains unknown capability identifiers.',
     tone: 'cloud',
   },
 ];
 
 export function YamlContractBinder() {
-  const { isM10Preview } = usePortalMode();
   const [selectedId, setSelectedId] = useState<string>('activity');
   const active = CONTRACT_CLAUSES.find((c) => c.id === selectedId) ?? CONTRACT_CLAUSES[0];
 
@@ -143,7 +141,7 @@ export function YamlContractBinder() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedId(clause.id)}
-                    className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
+                    className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.985] ${
                       isSelected ? 'bg-code-header text-terminal-ink' : 'text-terminal-muted hover:text-terminal-ink'
                     }`}
                   >
@@ -212,7 +210,7 @@ export function YamlContractBinder() {
           {/* Right Runtime Specification Panel */}
           <div className="cut-panel mt-4 flex flex-col justify-between p-6 lg:col-span-5 lg:mt-0">
             <motion.div
-              key={`${active.id}-${isM10Preview ? 'm10' : 'cur'}`}
+              key={active.id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
@@ -220,7 +218,7 @@ export function YamlContractBinder() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-4">
                 <code className="font-mono text-xs font-semibold text-accent-emerald">{active.pkg}</code>
                 <span className="surface-alt rounded px-2.5 py-1 text-xs font-medium text-accent-cyan">
-                  {isM10Preview && active.id === 'activity' ? 'M10 Preview: active/passive enabled' : active.gate}
+                  {active.gate}
                 </span>
               </div>
 

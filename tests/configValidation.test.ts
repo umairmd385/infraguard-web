@@ -82,14 +82,16 @@ test('blocks YAML injection payloads and unsafe directives in user-controlled fi
   assert.equal(formatYamlScalar('hello world: test'), '"hello world: test"');
 });
 
-test('rejects unsupported assessment activities (active, passive, repository)', () => {
-  for (const activity of ['active', 'passive', 'repository']) {
+test('rejects unsupported assessment activities while allowing valid CLI modes', () => {
+  for (const activity of ['exploit', 'bruteforce']) {
     const errs = validatePlaygroundConfig({ ...baseConfig, activity });
     assert.ok(
       errs.some((e) => e.field === 'assessment.activity' && e.exitCode === 2),
       `expected Exit 2 for activity=${activity}`
     );
   }
+  const activeNoGrant = validatePlaygroundConfig({ ...baseConfig, activity: 'active' });
+  assert.ok(activeNoGrant.some((e) => e.field === 'authorization' && e.exitCode === 3));
 });
 
 test('rejects invalid domains, raw IPs, URLs, numeric TLDs, and handles Unicode IDN properly', () => {

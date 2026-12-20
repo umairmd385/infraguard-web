@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { EXIT_CODES } from '../../data/infraguard';
 
-type ExitFilter = 'all' | 'm1a' | 'planned';
+type ExitFilter = 'all' | 'preflight' | 'post';
 
 export function ExitCodeMatrix() {
   const [filter, setFilter] = useState<ExitFilter>('all');
 
   const filteredCodes = EXIT_CODES.filter((ec) => {
-    if (filter === 'm1a') return ec.activeInM1A;
-    if (filter === 'planned') return !ec.activeInM1A;
+    if (filter === 'preflight') return [0, 1, 2, 3, 6].includes(ec.code);
+    if (filter === 'post') return [4, 5, 7].includes(ec.code);
     return true;
   });
 
@@ -32,8 +32,8 @@ export function ExitCodeMatrix() {
         >
           {[
             { id: 'all' as const, label: 'All (8)' },
-            { id: 'm1a' as const, label: 'Active (5)' },
-            { id: 'planned' as const, label: 'M1-D+ (3)' },
+            { id: 'preflight' as const, label: 'Pre-flight (5)' },
+            { id: 'post' as const, label: 'Audit & Policy (3)' },
           ].map((tab) => (
             <button
               key={tab.id}

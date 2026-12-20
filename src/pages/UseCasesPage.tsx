@@ -6,19 +6,19 @@ import { USE_CASES } from '../data/infraguard';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 const WHEN_TO_USE = [
-  { scenario: 'Before a production release', intended: 'Review declared exposure and supported configurations' },
-  { scenario: 'After infrastructure changes', intended: 'Identify newly introduced security weaknesses or unintended exposure' },
-  { scenario: 'During infrastructure migration', intended: 'Compare posture before and after migration' },
-  { scenario: 'During periodic security reviews', intended: 'Run repeatable, authorized assessments and track unresolved findings' },
-  { scenario: 'During cloud or K8s reviews', intended: 'Assess IAM, network, workload, and cluster posture with read-only access' },
-  { scenario: 'After remediation or incident', intended: 'Repeat relevant checks to verify whether weaknesses were resolved' },
+  { scenario: 'Before a production release', intended: 'Validate scope, audit edge exposure, and enforce CI fail_on gates' },
+  { scenario: 'After infrastructure or IaC changes', intended: 'Compare previous vs current reports with conservative diff to catch regressions' },
+  { scenario: 'During cross-layer security reviews', intended: 'Correlate edge, secrets, AWS, K8s, and host reports to rank single chokepoint fixes' },
+  { scenario: 'During cloud or K8s snapshot reviews', intended: 'Inspect offline JSON snapshots with max_snapshot_age freshness checks and exposed AI/vector port detection' },
+  { scenario: 'After remediation or incident', intended: 'Re-run audits and verify resolved vs persistent findings cleanly with history' },
+  { scenario: 'During audit compliance handoffs', intended: 'Export off-host ig-anchor-1 ledger proofs and CycloneDX 1.5 SBOMs' },
 ] as const;
 
 export function UseCasesPage() {
   usePageMeta({
     title: 'Use Cases: InfraGuard',
     description:
-      'Planned DevOps, SRE, Cloud, Kubernetes, and Security Research use cases for InfraGuard under explicit authorization boundaries.',
+      'DevOps, SRE, Cloud, Kubernetes, and Security workflows across edge checks, offline snapshots, cross-layer chokepoints, and anchored ledgers.',
   });
 
   return (
@@ -27,14 +27,14 @@ export function UseCasesPage() {
         breadcrumb="Use Cases"
         eyebrow="Engineering & Security Workflows"
         eyebrowTone="cyan"
-        title="Intended Workflows Across Teams"
-        description="Planned use cases enabled across M2–M9. Current M1-E-R1 capabilities support offline configuration validation, authorization checking, and planning."
+        title="Workflows Across Engineering & Security Teams"
+        description="Use one YAML contract to run native netguard baseline checks, inspect offline cloud and cluster snapshots, correlate multi-hop chains, and prove remediation."
         aside={
           <Link
             to="/integrations"
-            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45"
+            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45 active:scale-[0.97]"
           >
-            <span>Explore Candidate Integrations</span>
+            <span>Inspect Scanner &amp; Snapshot Adapters</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         }
@@ -50,7 +50,7 @@ export function UseCasesPage() {
 
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {USE_CASES.map((uc) => (
-              <div key={uc.role} className="surface-card flex flex-col justify-between rounded-2xl p-6">
+              <div key={uc.role} className="surface-card cut-panel flex flex-col justify-between p-6">
                 <div>
                   <h2 className="font-display text-xl font-bold text-primary">{uc.role}</h2>
                   <div className="mt-1 text-xs font-medium text-accent-cyan">

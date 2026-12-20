@@ -49,7 +49,7 @@ export function CopyButton({
       type="button"
       onClick={handleCopy}
       aria-label={copied ? 'Copied to clipboard' : `${label} to clipboard`}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${baseClass} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-[transform,border-color,color] duration-150 ease-out active:scale-[0.97] ${baseClass} ${className}`}
     >
       {copied ? (
         <>

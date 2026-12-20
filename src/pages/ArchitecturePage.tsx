@@ -11,21 +11,20 @@ export function ArchitecturePage() {
   usePageMeta({
     title: 'Architecture Explorer: InfraGuard',
     description:
-      'Explore InfraGuard trust boundaries (B7, B1, B5), authorization snapshots, M1-E-R1 storage and audit libraries, openat2 path traversal, and cloud metadata denylists.',
+      'Explore InfraGuard trust boundaries (B7, B1, B5), netguard DNS pinning, R1–R3 egress containment, offline cloud/K8s snapshots, ext4 audit.jsonl, and openat2 path traversal.',
   });
 
   return (
     <div>
       <PageHeader
         breadcrumb="Architecture"
-        eyebrow="Trust Boundaries · B7 / B1 / B5"
+        eyebrow="Trust Boundaries · B1 through B7"
         eyebrowTone="emerald"
         title="Security-First Architecture Explorer"
         description={
           <>
-            The trust boundary lives in InfraGuard&apos;s authorization, audit, and storage layers,
-            not in any single check. Inspect implemented components versus planned execution layers
-            below.
+            The trust boundary lives in InfraGuard&apos;s authorization, containment, audit, and
+            ext4 storage layers, not in any single check. Inspect every component below.
           </>
         }
         aside={

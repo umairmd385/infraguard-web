@@ -4,6 +4,7 @@
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · cut generic rounded SaaS grids & rotating shield glow orbs; added dual Cobalt light + Vantage midnight tokens, tactile keycaps, corner ticks, live telemetry canvas, execution ruler, and YAML contract binder */
 /* Hallmark · dismissed 23 · .scroll-spine::after is a 2px document progress hairline spanning under 0.2% of viewport width */
 /* Hallmark · dropped "coreGlow, beamGrad, refuseBeamGrad" · gate 29 glowing radial halo and dashed orbital gradients replaced by crisp deterministic SVG bus traces */
+/* Hallmark · dropped setCyclePaused, setAutoCycle, setOpenFaq, setActiveStageIdx · streamlined README FAQ accordion and 7-stage manual cycle into AttackPathVisualizer and ProofBento product showcase */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
@@ -238,6 +239,28 @@ html.light {
   background-image:
     linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+}
+
+.hero-atmosphere {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 78% 24%, color-mix(in oklab, var(--color-cloud) 11%, transparent), transparent 48%),
+    linear-gradient(155deg, color-mix(in oklab, var(--color-cloud) 4%, var(--color-paper)), var(--color-paper) 76%);
+}
+
+.hero-contours::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 76%;
+  content: "";
+  background-image: repeating-radial-gradient(
+    ellipse at 74% 62%,
+    transparent 0 28px,
+    color-mix(in oklab, var(--color-cloud) 13%, transparent) 29px 30px,
+    transparent 31px 54px
+  );
+  mask-image: linear-gradient(105deg, transparent 8%, var(--color-ink) 38%, var(--color-ink) 88%, transparent 100%);
+  opacity: 0.5;
 }
 
 .scroll-spine {

@@ -91,14 +91,36 @@ export function App() {
           <BrowserRouter>
             <ScrollManager />
             <div
-              className="flex min-h-screen flex-col transition-colors duration-200"
+              className="flex min-h-[100dvh] flex-col transition-colors duration-200"
               style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
             >
+              <a
+                href="#main-content"
+                className="fixed left-4 top-4 z-[60] -translate-y-20 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-ink shadow-lg transition-transform focus:translate-y-0"
+              >
+                Skip to content
+              </a>
               <Navbar />
               <div className="scroll-spine" aria-hidden="true" />
-              <main className="flex-1">
+              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                 <ErrorBoundary>
-                  <Suspense fallback={null}>
+                  <Suspense
+                    fallback={
+                      <div
+                        role="status"
+                        aria-label="Loading page"
+                        className="mx-auto flex min-h-[40vh] max-w-7xl items-center px-4 sm:px-6 lg:px-8"
+                      >
+                        <div className="w-full max-w-3xl animate-pulse space-y-4" aria-hidden="true">
+                          <div className="h-3 w-24 rounded bg-paper-3" />
+                          <div className="h-10 w-2/3 rounded bg-paper-3" />
+                          <div className="h-4 w-full max-w-xl rounded bg-paper-3" />
+                          <div className="h-4 w-4/5 max-w-lg rounded bg-paper-3" />
+                        </div>
+                        <span className="sr-only">Loading page content</span>
+                      </div>
+                    }
+                  >
                     <Routes>
                       <Route path="/" element={<LandingPage />} />
                       <Route path="/features" element={<FeaturesPage />} />

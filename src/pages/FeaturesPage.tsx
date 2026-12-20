@@ -1,25 +1,23 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock, Package, ShieldAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, ShieldAlert } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { usePortalMode } from '../context/usePortalMode';
 
-const IMPLEMENTED_TODAY = [
-  'Strict single-document YAML v1 parser rejecting anchors, aliases, tags, nulls, duplicate keys, and type coercion.',
-  'Kernel-locked directory walk (`openat2` with `RESOLVE_NO_SYMLINKS`) refusing `..`, symlinks, hard links > 1, and `0o022` write bits.',
-  'Startup environment gate (B7) refusing `GODEBUG`, `SSL_CERT_FILE`, and `SSL_CERT_DIR` before reading files.',
-  'Scope canonicalization (IDNA2008 hostnames, masked CIDRs, IMDS & transition IPv6 denylist) and explicit baseline grants (`M1-B`).',
-  'Implemented CLI commands: `validate`, `plan`, `doctor`, `version`, and `help` with redacted single-writer output.',
-  'M1-E-R1 secure storage, narrow evidence validation, and hash-chained audit ledger libraries (awaiting final qualification).',
+const IMPLEMENTED_CAPABILITIES = [
+  '12 CLI commands shipped (`validate`, `plan`, `audit`, `report`, `correlate`, `diff`, `history`, `sbom`, `anchor`, `doctor`, `version`, `help`).',
+  'Guarded `netguard` egress with dial-time DNS pinning, IMDS/SSRF blocking, token-bucket rate limits, and live `_infraguard` TXT checks for public `active` scopes.',
+  'Cross-layer attack-path synthesis (`correlate`) ranking multi-hop chokepoint fixes while flagging indirect prompt-injection text and masking AI keys.',
+  'Dependency-ordered HTML remediation playbooks (`report`) and conservative posture diffing (`diff`) preserving `incomplete` gaps without false resolution.',
+  'Offline AWS, Kubernetes, and Docker/host JSON snapshot modules (`infra.snapshot_file` + `max_snapshot_age`) detecting IAM PassRole escalation, hostPath, and exposed AI/vector ports.',
+  'Descriptor-relative Linux 5.6+ `ext4` storage (`openat2`/`renameat2`), hash-chained `audit.jsonl`, off-host `ig-anchor-1` receipts, and CycloneDX 1.5 SBOM export.',
 ] as const;
 
-const PLANNED_FEATURES = [
-  'Guarded native network layer (`internal/netguard`, M1-C) with DNS pinning, destination policy, and token-bucket rate limits.',
-  'Execution supervisor (M1-D) with deadlines, continuous authorization watching, and minimum conclusive coverage gates.',
-  'Native read-only checks (M2): DNS (CAA/DNSSEC), Email (SPF/DMARC/DKIM), TLS chains, and HTTP GET / security headers.',
-  'Independently qualified Linux sandboxes (M3-S / M4-S) for optional external passive, active, and repository scanners.',
-  'Native read-only AWS (M7), Kubernetes (M8), and Docker/host (M9) modules plus signed releases and SBOM (M10).',
+const OPEN_GATES_AND_BOUNDARIES = [
+  'External security adapters (`subfinder`, `amass`, `nmap`, `httpx`, `nuclei`, `gitleaks`) execute inside Linux namespaces only when SHA-256 hashes are pinned in `internal/sandbox/manifest.json` (`entries: []` by default).',
+  'Hardware power-loss crash testing beyond `ext4` process-kill tests and full M7–M10 mutation testing remain open before a `v1.0` tag.',
+  'Independent third-party human security review (`O-4`) remains open prior to declaring production `v1.0` readiness.',
+  'Cloud, cluster, and host checks evaluate exported offline read-only JSON snapshots rather than bundling live cloud/cluster SDKs (`ADR-0001`).',
 ] as const;
 
 const NOT_THIS_TOOL = [
@@ -32,37 +30,27 @@ const NOT_THIS_TOOL = [
 ] as const;
 
 export function FeaturesPage() {
-  const { isM10Preview } = usePortalMode();
-
   usePageMeta({
     title: 'Features: InfraGuard',
     description:
-      'Implemented capabilities in InfraGuard M1-E-R1 vs. planned assessment modules across DNS, TLS, HTTP, cloud, and Kubernetes.',
+      'Implemented capabilities across InfraGuard CLI M1–M10 + R1–R3: netguard edge checks, offline cloud and K8s snapshots, cross-layer correlation, conservative diffing, and open pre-v1.0 gates.',
   });
 
   return (
     <div>
       <PageHeader
         breadcrumb="Features"
-        eyebrow={isM10Preview ? 'M10 Full Roadmap Preview' : 'Capabilities Matrix'}
-        eyebrowTone={isM10Preview ? 'cyan' : 'emerald'}
-        title={
-          isM10Preview
-            ? 'Full Framework Capabilities (M0–M10 Preview)'
-            : 'Implemented Foundation & Planned Capabilities'
-        }
-        description={
-          isM10Preview
-            ? 'Previewing all gated milestones as active: M1-A/B core, M1-C netguard, M2 native baseline, M3/M4 sandboxed scanners, M6 diff telemetry, and M7–M10 cloud/K8s/signing.'
-            : 'A transparent split between what runs today in the CLI/libraries versus capabilities gated behind upcoming security milestones.'
-        }
+        eyebrow="Complete CLI Capabilities · Pre-v1.0"
+        eyebrowTone="emerald"
+        title="Full Framework Capabilities & Open Gates"
+        description="What runs across all 12 CLI commands today, paired transparently with scanner pinning requirements and open pre-v1.0 verification gates."
         aside={
           <Link
             to="/playground"
-            className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            className="keycap-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold active:scale-[0.97]"
           >
             <span>Open Config Playground</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         }
       />
@@ -70,54 +58,42 @@ export function FeaturesPage() {
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="surface-card rounded-2xl p-6 sm:p-8">
+            <div className="surface-card cut-panel p-6 sm:p-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-emerald">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Implemented Today (M1-A, M1-B, M1-E-R1 Libs)</span>
+                <span>Implemented on main (M0–M10 + R1–R3)</span>
               </div>
               <ul className="mt-6 space-y-3">
-                {IMPLEMENTED_TODAY.map((item) => (
+                {IMPLEMENTED_CAPABILITIES.map((item) => (
                   <li
                     key={item}
                     className="surface-alt flex items-start gap-3 rounded-xl px-4 py-3 text-sm text-primary"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" aria-hidden="true" />
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald"
+                      aria-hidden="true"
+                    />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="surface-card rounded-2xl p-6 sm:p-8">
-              <div
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
-                  isM10Preview
-                    ? 'border-accent/35 bg-accent/10 text-accent-emerald'
-                    : 'border-cloud/35 bg-cloud/10 text-accent-cyan'
-                }`}
-              >
-                {isM10Preview ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>
-                  {isM10Preview ? 'Active in M10 Preview (M1-C through M10)' : 'Planned (M1-C through M10)'}
-                </span>
+            <div className="surface-card cut-panel p-6 sm:p-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-warn/40 bg-warn/10 px-3 py-1 text-xs font-semibold text-accent-amber">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Open Pre-v1.0 Gates &amp; Execution Rules</span>
               </div>
               <ul className="mt-6 space-y-3">
-                {PLANNED_FEATURES.map((item) => (
+                {OPEN_GATES_AND_BOUNDARIES.map((item) => (
                   <li
                     key={item}
-                    className={`surface-alt flex items-start gap-3 rounded-xl px-4 py-3 text-sm ${
-                      isM10Preview ? 'text-primary' : 'text-secondary'
-                    }`}
+                    className="surface-alt flex items-start gap-3 rounded-xl px-4 py-3 text-sm text-secondary"
                   >
-                    {isM10Preview ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald" aria-hidden="true" />
-                    ) : (
-                      <Package className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" aria-hidden="true" />
-                    )}
+                    <Clock
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-amber"
+                      aria-hidden="true"
+                    />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -131,7 +107,7 @@ export function FeaturesPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             title="What InfraGuard is not"
-            description="InfraGuard complements existing engineering and security controls: it never automatically modifies infrastructure or certifies compliance."
+            description="InfraGuard identifies and prioritizes weaknesses across infrastructure layers without automatically mutating production systems."
           />
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,7 +116,7 @@ export function FeaturesPage() {
                 key={item}
                 className="surface-card flex items-center gap-2.5 rounded-xl px-4 py-3.5 text-sm text-secondary"
               >
-                <ShieldAlert className="h-4 w-4 shrink-0 text-accent-amber" />
+                <ShieldAlert className="h-4 w-4 shrink-0 text-accent-amber" aria-hidden="true" />
                 <span>Not a {item}</span>
               </div>
             ))}

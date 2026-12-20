@@ -8,24 +8,24 @@ export function ChangelogPage() {
   usePageMeta({
     title: 'Changelog: InfraGuard',
     description:
-      'Verified milestone implementation progression for InfraGuard from M0 architecture through M1-A, M1-B, and M1-E-R1.',
+      'Milestone engineering progression for InfraGuard from M0 architecture through M1–M10, R1–R3 containment fixes, and AI-era defense features.',
   });
 
   return (
     <div>
       <PageHeader
         breadcrumb="Changelog"
-        eyebrow="Verified Gate Progression"
+        eyebrow="Milestone & Remediation History"
         eyebrowTone="cyan"
         title="Implementation Changelog"
-        description="Milestone-by-milestone engineering changes derived from InfraGuard's accepted architecture and status documentation."
+        description="Complete milestone progression on main spanning M0 architecture, netguard containment, offline snapshots, cross-layer correlation, CycloneDX 1.5 SBOM, and ig-anchor-1 verification."
         aside={
           <Link
             to="/roadmap"
-            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45"
+            className="surface-card inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary hover:border-accent/45 active:scale-[0.97]"
           >
             <span>View Full Roadmap</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         }
       />
@@ -33,25 +33,25 @@ export function ChangelogPage() {
       <section className="py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="space-y-6">
-            {CHANGELOG_ENTRIES.map((entry) => {
-              const isCurrent = entry.milestone === 'M1-E-R1';
+            {CHANGELOG_ENTRIES.map((entry, idx) => {
+              const isLatest = idx === 0;
               return (
-                <article key={entry.milestone} className="surface-card rounded-2xl p-6 sm:p-8">
+                <article key={entry.milestone} className="surface-card cut-panel p-6 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="font-mono text-sm font-bold text-primary">
                       {entry.milestone}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                        isCurrent
-                          ? 'border border-cloud/40 bg-cloud/12 text-accent-cyan'
+                        isLatest
+                          ? 'border border-warn/40 bg-warn/12 text-accent-amber'
                           : 'border border-accent/35 bg-accent/12 text-accent-emerald'
                       }`}
                     >
-                      {isCurrent ? (
-                        <Clock className="h-3.5 w-3.5" />
+                      {isLatest ? (
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       ) : (
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
                       {entry.status}
                     </span>
