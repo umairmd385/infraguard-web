@@ -1,454 +1,279 @@
-/* motion-site · profile: product-ui · archetype: visual-product-showcase · patterns: staggered-hero-settle·before-after-topology·numbered-platform-pillars·interactive-chokepoint-graph·bento-reveal·press-tactile · critique: P5 T5 C5 R5 A5 V5 */
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Bot,
-  Check,
-  Copy,
-  Download,
-  ExternalLink,
-  Terminal,
-  User,
-} from 'lucide-react';
-import { AttackPathVisualizer } from '../components/AttackPathVisualizer';
-import { BoundaryFieldCanvas } from '../components/BoundaryFieldCanvas';
-import { ChallengeTopologyBand } from '../components/ChallengeTopologyBand';
-import { HeroGraphic } from '../components/HeroGraphic';
-import { InfrastructureExplorer } from '../components/InfrastructureExplorer';
-import { PlatformPillarsBand } from '../components/PlatformPillarsBand';
-import { ProofBento } from '../components/ProofBento';
-import { YamlContractBinder } from '../components/YamlContractBinder';
-import { PRODUCT_STATUS, RELEASE_META } from '../data/infraguard';
+import { Check, Copy } from 'lucide-react';
+import { RELEASE_META } from '../data/infraguard';
 import { usePageMeta } from '../hooks/usePageMeta';
+import './landing.css';
 
-const HERO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const REPO = RELEASE_META.repoUrl;
+const INSTALL = `go install ${RELEASE_META.modulePath}/cmd/infraguard@latest`;
 
-const BOUNDARY_PRIMITIVES = [
-  { label: 'openat2 + renameat2', meta: 'Host FD safety' },
-  { label: 'NetGuard DNS Pin', meta: 'Anti-rebinding / SSRF' },
-  { label: 'SHA-256 Grants', meta: 'Lease & TXT proof' },
-  { label: 'CLONE_NEWNET Sandbox', meta: 'Manifest-pinned tools' },
-  { label: 'CycloneDX 1.5 SBOM', meta: 'Go 1.27.4 inventory' },
-  { label: 'ext4 Chain + ig-anchor-1', meta: 'Tamper-evident proof' },
+/* Excerpt of real `infraguard plan` output for configs/example.yaml (revision 867e99e). */
+const PLAN_OUTPUT = `$ infraguard plan --config example.yaml
+PLAN ONLY: nothing was contacted and no name was resolved
+run activity=baseline network=public modules=dns,email,tls,http
+authorization: no grant required; permission rests on your declared scope
+target domain example.com
+check dns.resolution example.com mandatory
+check email.spf      example.com optional
+check tls.certificate example.com mandatory
+check http.response  example.com mandatory
+  … 7 more checks
+limit concurrency=2 max_targets=100 retries=0 dns_retries=1
+policy fail_on=high min_confidence=medium min_conclusive_ratio=0.8`;
+
+const SURFACES = [
+  ['Public edge', 'DNS, email, TLS and HTTP headers', 'Native Go, rate limited', 'Declared scope'],
+  ['AWS', 'IAM escalation, public S3, open ports, CloudTrail gaps', 'Exported JSON snapshot', 'Signed grant'],
+  ['Kubernetes', 'Privileged pods, RBAC, network policy, IRSA roles, exposed services', 'Exported JSON snapshot', 'Signed grant'],
+  ['Linux and Docker hosts', 'SSH, sysctl and daemon posture', 'Collected snapshot', 'Declared scope'],
+  ['Active exposure', 'Ports, services, web vulnerabilities', 'Not enabled in this build', 'Signed grant'],
+  ['Repositories', 'Committed keys and tokens', 'Not enabled in this build', 'Repository policy'],
 ] as const;
 
-const AGENT_SPEC_MARKDOWN = `# InfraGuard (Pre-v1.0) — Authorization-First Infrastructure Security Framework
+const REFUSALS = [
+  ['No grant, no run', 'Private, active and cloud checks need a signed, time-limited grant.', 'authorization: a grant is required for this network'],
+  ['Typos stop it', 'Unknown YAML keys are errors, never silently ignored.', 'assessment: line 9: unknown key "networks"'],
+  ['Metadata stays closed', 'Cloud metadata addresses are blocked, even as a DNS resolver.', 'dns.resolver: line 12: address is a blocked cloud endpoint'],
+  ['Unknown binaries never run', 'External scanners execute only when their digest is pinned. The list ships empty.', 'internal/sandbox/manifest.json: "entries": []'],
+] as const;
 
-License: ${RELEASE_META.license}
-Runtime Target: ${RELEASE_META.kernelMin}
-Repository: ${RELEASE_META.repoUrl}
+const CHAIN = [
+  ['Workload', 'A pod runs with a Kubernetes ServiceAccount.'],
+  ['ServiceAccount', 'It assumes an AWS IAM role.'],
+  ['IAM role', 'The role is an administrator.'],
+  ['AWS account', 'Whoever takes the pod takes the account.'],
+] as const;
 
-## Summary
-InfraGuard validates declared targets, enforces fail-closed authorization and NetGuard egress boundaries, inspects edge/repo/offline cloud & Kubernetes JSON snapshots, correlates attack chains, and seals tamper-evident audit trails.
+const STEPS = [
+  ['Install', 'Build the current main branch with Go.', INSTALL],
+  ['Set up', 'Creates a private workspace offline. With no target, it checks this machine.', 'infraguard init'],
+  ['Run', 'Collects a snapshot, audits it and prints where the reports are.', '~/infraguard-workspace/run.sh'],
+] as const;
 
-## Shipped CLI Commands (${PRODUCT_STATUS.implementedCommands.length})
-${PRODUCT_STATUS.implementedCommands.map((cmd) => `- \`infraguard ${cmd}\``).join('\n')}
+const RESULTS = [
+  ['Fix in order', 'An HTML report puts remediation steps in dependency order.'],
+  ['SARIF', 'SARIF 2.1.0 output. Not yet tried with GitHub code scanning.'],
+  ['Honest diffs', 'An incomplete run never marks a finding as fixed.'],
+  ['Accepted risk expires', 'Accept a finding for up to 90 days, with a named approval.'],
+] as const;
 
-## Deterministic Exit Precedence
-- Exit 6: Host environment or Linux kernel incompatibility (GODEBUG, SSL_CERT_FILE, missing openat2/renameat2)
-- Exit 5: Requested capability unmet on current target/runtime
-- Exit 4: Target or artifact integrity mismatch
-- Exit 3: Authorization grant, scope, or DNS TXT proof refusal
-- Exit 2: Strict single-document YAML configuration syntax or schema violation
-- Exit 1: Internal unexpected failure (panic recovered cleanly without secret leakage)
-- Exit 0: Requested command completed within declared contract boundaries
-
-## Guardrail Invariants
-- Never grants internal access from external discovery findings.
-- Cloud, Kubernetes, and host modules inspect offline JSON snapshots and degrade to SKIPPED connector_unavailable when inputs are omitted.
-- External binaries remain disabled unless matched against SHA-256 records in internal/sandbox/manifest.json.
-- Conservative run diffing blocks marking prior findings as resolved when completeness is below threshold.
-
-## Open Pre-v1.0 Release Gates
-- O-4 independent external security review.
-- Hardware power-loss durability bench validation on ext4 ledgers.`;
-
-export function LandingPage() {
-  const shouldReduceMotion = useReducedMotion();
-  const [viewMode, setViewMode] = useState<'human' | 'agent'>('human');
-  const [copiedSpec, setCopiedSpec] = useState(false);
-
-  usePageMeta({
-    title: 'InfraGuard: Security-First Infrastructure Assessment Framework',
-    description:
-      'Find multi-layer attack paths before attackers chain them. Fail-closed Go assessment framework combining edge checks, offline cloud and cluster snapshots, and tamper-evident off-host proof.',
-  });
-
-  async function handleCopyAgentSpec() {
+function Command({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(AGENT_SPEC_MARKDOWN);
-      setCopiedSpec(true);
-      window.setTimeout(() => setCopiedSpec(false), 1800);
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setCopiedSpec(false);
+      setCopied(false);
     }
   }
+  return (
+    <div className="cmd">
+      <code>
+        {/* Let long paths wrap after a slash, not mid-word. */}
+        {text.split('/').map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && <>/<wbr /></>}
+            {part}
+          </Fragment>
+        ))}
+      </code>
+      <button type="button" onClick={copy} aria-label={copied ? 'Copied' : `Copy ${label} command`}>
+        {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+        <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+      </button>
+    </div>
+  );
+}
+
+export function LandingPage() {
+  const [fixed, setFixed] = useState(false);
+
+  usePageMeta({
+    title: 'InfraGuard: open source, authorization-first infrastructure security',
+    description:
+      'An Apache-2.0 Go CLI that shows its plan before it touches anything, then checks your edge, repositories, AWS, Kubernetes and hosts.',
+  });
 
   return (
-    <div className="relative">
-      {/* Top Blueprint Mode Utility Strip (KongHQ Human / Agent Switcher) */}
-      <div className="border-b border-rule bg-paper-2">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs text-secondary">
-            <span aria-hidden="true" className="font-mono text-accent-emerald">
-              //
-            </span>
-            <span>
-              Pre-v1.0 Candidate on Linux 5.6+ ext4 (12 CLI subcommands, R1/R3 containment)
-            </span>
+    <div className="sheet">
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <div className="min-w-0">
+            <h1>See the plan before the scan</h1>
+            <p className="lead">
+              InfraGuard is an open source security assessment CLI that only runs what you
+              authorized.
+            </p>
+            <Command text={INSTALL} label="install" />
+            <p className="note">Needs Linux 5.6+ and Go {RELEASE_META.goVersion}. Apache-2.0, pre-v1.0.</p>
+            <div className="actions">
+              <a className="btn" href={REPO} target="_blank" rel="noopener noreferrer">
+                View on GitHub
+              </a>
+              <Link className="btn" to="/docs">
+                Read the documentation
+              </Link>
+            </div>
           </div>
 
-          <div
-            role="group"
-            aria-label="Page presentation mode"
-            className="inline-flex items-center rounded-full border border-rule-2 bg-paper p-0.5 text-xs"
-          >
-            <button
-              type="button"
-              aria-pressed={viewMode === 'human'}
-              onClick={() => setViewMode('human')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold transition-colors ${
-                viewMode === 'human'
-                  ? 'bg-accent text-accent-ink'
-                  : 'text-secondary hover:text-primary'
-              }`}
-            >
-              <User className="h-3 w-3" aria-hidden="true" />
-              <span>Human View</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'agent'}
-              onClick={() => setViewMode('agent')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold transition-colors ${
-                viewMode === 'agent'
-                  ? 'bg-accent text-accent-ink'
-                  : 'text-secondary hover:text-primary'
-              }`}
-            >
-              <Bot className="h-3 w-3" aria-hidden="true" />
-              <span>Agent / llms.txt</span>
-            </button>
+          <div className="min-w-0">
+            <figure className="fig m-0">
+              <div className="fig-inner">
+                <figcaption>Real output, shortened. The plan for the example config.</figcaption>
+                <pre tabIndex={0} aria-label="infraguard plan output">{PLAN_OUTPUT}</pre>
+              </div>
+            </figure>
+            <p className="dim-label">11 checks planned, nothing contacted</p>
+            <div className="dim" aria-hidden="true" />
           </div>
         </div>
-      </div>
+      </section>
 
-      {viewMode === 'agent' ? (
-        <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
-            <div>
-              <div className="font-mono text-xs font-semibold text-accent-cyan">
-                MACHINE-READABLE TECHNICAL BRIEF (LLMS.TXT)
+      <section className="pad">
+        <div className="wrap">
+          <h2>One tool from the edge to the host</h2>
+          <p className="lead">
+            Declare your targets in one YAML file. Each kind of check has its own rule for what it
+            may touch.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Where</th>
+                <th scope="col">What it checks</th>
+                <th scope="col">How it runs</th>
+                <th scope="col">What it needs from you</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SURFACES.map(([where, what, how, needs]) => (
+                <tr key={where}>
+                  <th scope="row">{where}</th>
+                  <td>{what}</td>
+                  <td>{how}</td>
+                  <td>{needs}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="pad band">
+        <div className="wrap">
+          <h2>It refuses before it guesses</h2>
+          <div className="cols cols--4">
+            {REFUSALS.map(([title, body, output]) => (
+              <div key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <code>{output}</code>
               </div>
-              <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">
-                InfraGuard Agent Specification
-              </h1>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pad" id="attack-path">
+        <div className="wrap">
+          <h2>One fix can break the whole chain</h2>
+          <p className="lead">
+            <code>infraguard correlate</code> links findings across reports and points at the fix
+            that cuts the path. An illustrative example:
+          </p>
+          <div className="actions">
+            <button type="button" className="btn btn--primary" onClick={() => setFixed((v) => !v)}>
+              {fixed ? 'Put the admin role back' : 'Narrow the IAM role'}
+            </button>
+          </div>
+          <ol className="chain">
+            {CHAIN.map(([title, body], i) => {
+              const state = !fixed ? 'reachable' : i === 2 ? 'fixed' : i > 2 ? 'cut off' : 'unchanged';
+              return (
+                <li key={title} className={fixed && i === 2 ? 'fixed' : fixed && i > 2 ? 'cut' : undefined}>
+                  <span className="state">{state}</span>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="note" role="status">
+            {fixed
+              ? 'The pod still has a role, but it no longer reaches the account.'
+              : 'An attacker who takes the pod can take the AWS account.'}
+          </p>
+        </div>
+      </section>
+
+      <section className="pad band">
+        <div className="wrap">
+          <h2>Running in three commands</h2>
+          <ol className="steps">
+            {STEPS.map(([title, body, command]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <Command text={command} label={title.toLowerCase()} />
+              </li>
+            ))}
+          </ol>
+          <div className="links">
+            <Link to="/docs">Add domains, AWS and Kubernetes</Link>
+            <Link to="/downloads">Other ways to install</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="pad">
+        <div className="wrap">
+          <h2>Results you can act on</h2>
+          <div className="cols cols--4">
+            {RESULTS.map(([title, body]) => (
+              <div key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pad band">
+        <div className="wrap split">
+          <div className="min-w-0">
+            <h2>Open source, read every line</h2>
+            <p className="lead">
+              A security tool should be inspectable. Read the code, open an issue, or send a fix.
+            </p>
+            <div className="actions">
+              <a className="btn btn--primary" href={REPO} target="_blank" rel="noopener noreferrer">
+                Star or fork on GitHub
+              </a>
+              <a className="btn" href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">
+                Open an issue
+              </a>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleCopyAgentSpec}
-                className="keycap-primary inline-flex items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-semibold"
-              >
-                {copiedSpec ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copied Markdown</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy spec</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('human')}
-                className="keycap-secondary inline-flex items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-semibold text-primary"
-              >
-                <span>Visual view</span>
-              </button>
+            <div className="links">
+              <a href={`${REPO}/blob/main/SECURITY.md`} target="_blank" rel="noopener noreferrer">
+                Report a vulnerability
+              </a>
+              <Link to="/changelog">Changelog</Link>
+              <a href="/llms.txt">llms.txt for agents</a>
             </div>
           </div>
-
-          <pre className="code-surface mt-6 overflow-x-auto rounded-lg p-5 font-mono text-xs leading-relaxed sm:p-6">
-            <code style={{ color: 'var(--color-terminal-ink)' }}>{AGENT_SPEC_MARKDOWN}</code>
-          </pre>
-        </section>
-      ) : (
-        <>
-          {/* 1. Iconic Hero Stage: Buyer Outcome Lead + Live Telemetry Workbench + Anchored Boundary Strip */}
-          <section className="hero-atmosphere relative overflow-hidden pb-12 pt-10 sm:pt-14 lg:pb-16">
-            <BoundaryFieldCanvas />
-            <div aria-hidden="true" className="hero-contours pointer-events-none absolute inset-0" />
-
-            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                {/* Left Lead: Clear Hook, Subhead & Focused Actions */}
-                <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={
-                    shouldReduceMotion ? { duration: 0 } : { duration: 0.52, ease: HERO_EASE }
-                  }
-                  className="min-w-0 lg:col-span-5"
-                >
-                  <div className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent-emerald">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    <span>Authorization-first infrastructure security</span>
-                  </div>
-
-                  <h1 className="mt-5 max-w-[12ch] font-display text-5xl font-semibold leading-[0.98] tracking-tight text-primary sm:text-6xl xl:text-[4.25rem]">
-                    Find the path.
-                    <br />
-                    <span className="text-accent-emerald">Break the chain.</span>
-                  </h1>
-
-                  <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-secondary sm:text-lg">
-                    Correlate authorized edge checks with offline AWS, Kubernetes, and host
-                    snapshots to see how weaknesses connect, and which fix stops the chain.
-                  </p>
-
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <Link
-                      to="/#attack-path"
-                      className="keycap-primary inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap px-5 py-3 text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.97]"
-                    >
-                      <span>Explore attack paths</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-
-                    <Link
-                      to="/playground"
-                      className="keycap-secondary inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap px-5 py-3 text-sm font-semibold text-primary transition-transform duration-150 ease-out active:scale-[0.97]"
-                    >
-                      <Terminal className="h-4 w-4 text-accent-cyan" aria-hidden="true" />
-                      <span>Try the YAML playground</span>
-                    </Link>
-                  </div>
-
-                  {/* Verifiable product facts, not unsubstantiated performance claims. */}
-                  <ul className="mt-9 grid grid-cols-3 divide-x divide-rule border-y border-rule py-4">
-                    <li className="pr-3 sm:pr-5">
-                      <div className="font-display text-2xl font-semibold tracking-tight text-primary sm:text-4xl">
-                        {PRODUCT_STATUS.implementedCommands.length}
-                      </div>
-                      <div className="mt-1 text-[0.68rem] font-medium leading-snug text-secondary sm:text-xs">
-                        CLI commands shipped
-                      </div>
-                    </li>
-                    <li className="px-3 sm:px-5">
-                      <div className="whitespace-nowrap font-display text-2xl font-semibold tracking-tight text-primary sm:text-4xl">
-                        4 hops
-                      </div>
-                      <div className="mt-1 text-[0.68rem] font-medium leading-snug text-secondary sm:text-xs">
-                        in the sample attack path
-                      </div>
-                    </li>
-                    <li className="pl-3 sm:pl-5">
-                      <div className="font-display text-2xl font-semibold tracking-tight text-primary sm:text-4xl">
-                        0
-                      </div>
-                      <div className="mt-1 text-[0.68rem] font-medium leading-snug text-secondary sm:text-xs">
-                        network requests in plan mode
-                      </div>
-                    </li>
-                  </ul>
-                </motion.div>
-
-                {/* Right Wide Interactive Product Workbench */}
-                <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0 }
-                      : { duration: 0.62, delay: 0.1, ease: HERO_EASE }
-                  }
-                  className="min-w-0 lg:col-span-7"
-                >
-                  <p className="mb-2 flex items-center gap-2 text-xs font-medium text-secondary sm:text-sm">
-                    <span aria-hidden="true" className="h-px w-5 bg-accent" />
-                    Authorized scope, contained checks, verifiable report
-                  </p>
-                  <HeroGraphic />
-                </motion.div>
-              </div>
-
-              {/* Anchored 6-Cell Boundary Primitives Strip (KongHQ Hero Logo Grid Rhythm) */}
-              <div className="mt-12 border border-rule bg-paper/90">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2 text-xs font-semibold text-muted">
-                  <span>Enforced security primitives shipped in binary</span>
-                  <span className="font-mono text-accent-emerald">
-                    Zero privilege assumptions
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 divide-y divide-rule sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
-                  {BOUNDARY_PRIMITIVES.map((item) => (
-                    <div key={item.label} className="px-4 py-3">
-                      <div className="font-mono text-xs font-semibold text-primary">
-                        {item.label}
-                      </div>
-                      <div className="mt-0.5 text-[0.7rem] text-secondary">{item.meta}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 2. Interactive Without vs With InfraGuard Topology Switcher */}
-          <ChallengeTopologyBand />
-
-          {/* 3. Four Control-Plane Pillars (01/ - 04/ 38/62 Split Showcase) */}
-          <PlatformPillarsBand />
-
-          {/* 4. Signature Interactive Visual: Break Multi-Layer Chains with One Fix */}
-          <AttackPathVisualizer />
-
-          {/* 5. Asymmetric 4-Tile Bento + Coverage Micro-Charts + Team Role Workflow Switcher */}
-          <ProofBento />
-
-          {/* 6. Interactive Declarative Policy Binder */}
-          <YamlContractBinder />
-
-          {/* 7. Target Layers & Grant Explorer */}
-          <InfrastructureExplorer />
-
-          {/* 8. Transparent Pre-v1.0 Readiness Strip & High-Contrast Closing Masthead Banner */}
-          <section className="border-t border-rule bg-paper-2 pt-16">
-            <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-              <div className="grid gap-8 md:grid-cols-3 md:divide-x md:divide-rule">
-                <div className="md:pr-6">
-                  <div className="text-xs font-semibold text-accent-emerald">Single Binary CLI</div>
-                  <p className="mt-2 text-sm leading-relaxed text-secondary">
-                    All 12 CLI subcommands ship today on Linux 5.6+ ext4 with strict input checks
-                    and CycloneDX 1.5 SBOM output.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
-                    <Link
-                      to="/architecture"
-                      className="inline-flex items-center gap-1 text-primary hover:text-accent-emerald active:scale-[0.97]"
-                    >
-                      <span>Architecture</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      to="/features"
-                      className="inline-flex items-center gap-1 text-secondary hover:text-primary active:scale-[0.97]"
-                    >
-                      <span>Capabilities</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="md:px-6">
-                  <div className="text-xs font-semibold text-accent-cyan">
-                    Bring Your Snapshots &amp; Digests
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-secondary">
-                    Cloud, Kubernetes, and host checks inspect offline JSON snapshots; external
-                    binaries stay disabled until hash-pinned.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
-                    <Link
-                      to="/integrations"
-                      className="inline-flex items-center gap-1 text-primary hover:text-accent-emerald active:scale-[0.97]"
-                    >
-                      <span>Integrations</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      to="/use-cases"
-                      className="inline-flex items-center gap-1 text-secondary hover:text-primary active:scale-[0.97]"
-                    >
-                      <span>Team roles</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="md:pl-6">
-                  <div className="text-xs font-semibold text-accent-amber">Open Pre-v1.0 Gates</div>
-                  <p className="mt-2 text-sm leading-relaxed text-secondary">
-                    Independent external review (O-4) and hardware power-loss tests remain open
-                    before a formal v1.0 release tag.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
-                    <Link
-                      to="/security"
-                      className="inline-flex items-center gap-1 text-primary hover:text-accent-emerald active:scale-[0.97]"
-                    >
-                      <span>Security model</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      to="/roadmap"
-                      className="inline-flex items-center gap-1 text-secondary hover:text-primary active:scale-[0.97]"
-                    >
-                      <span>Roadmap</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* KongHQ-Inspired High-Contrast Closing CTA Banner */}
-            <div className="border-t border-rule bg-accent py-12 text-accent-ink">
-              <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-                <div className="max-w-xl">
-                  <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                    Audit with proof, not assumptions.
-                  </h2>
-                  <p className="mt-2 text-sm opacity-90 sm:text-base">
-                    Generate a strict YAML scope in seconds, inspect CLI usage, or verify release
-                    artifacts.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    to="/playground"
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-rule-2 bg-paper px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]"
-                  >
-                    <Terminal className="h-4 w-4 text-accent-emerald" aria-hidden="true" />
-                    <span>Open Playground</span>
-                  </Link>
-                  <Link
-                    to="/docs"
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-rule-2 bg-paper-2 px-4 py-2.5 text-sm font-semibold text-primary transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]"
-                  >
-                    <BookOpen className="h-4 w-4 text-accent-cyan" aria-hidden="true" />
-                    <span>CLI Reference</span>
-                  </Link>
-                  <Link
-                    to="/downloads"
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-rule-2 bg-paper-2 px-4 py-2.5 text-sm font-semibold text-primary transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]"
-                  >
-                    <Download className="h-4 w-4 text-accent-emerald" aria-hidden="true" />
-                    <span>Downloads</span>
-                  </Link>
-                  <a
-                    href={RELEASE_META.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-rule-2 bg-paper-2 px-4 py-2.5 text-sm font-semibold text-primary transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]"
-                  >
-                    <span>GitHub</span>
-                    <ExternalLink className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </section>
-        </>
-      )}
+          <dl>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+            <div><dt>Language</dt><dd>Go, shipped as one binary</dd></div>
+            <div><dt>Status</dt><dd>Pre-v1.0. No tagged release yet.</dd></div>
+            <div><dt>Still open</dt><dd>Independent security review, power-loss tests and formal qualification.</dd></div>
+            <div><dt>It is not</dt><dd>A WAF, SIEM, EDR, exploit tool or auto-fixer.</dd></div>
+          </dl>
+        </div>
+      </section>
     </div>
   );
 }

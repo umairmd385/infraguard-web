@@ -1,0 +1,17 @@
+# InfraGuard
+
+Open source (Apache-2.0) Go CLI for authorization-first infrastructure security assessment.
+Repository: https://github.com/umairmd385/infraguard (pre-v1.0, no tagged release yet).
+This repo is the website only.
+
+## Users
+DevOps, platform, cloud, SRE and security engineers evaluating a tool before running it on their infrastructure.
+
+## Pages
+Home, Docs, Install (`/downloads`), Security, Changelog, and a 404. Old routes redirect.
+
+## Landing page
+Primary action: install (`go install github.com/umairmd385/infraguard/cmd/infraguard@latest`). Secondary: GitHub.
+
+## Principles
+No invented metrics, testimonials or logos. Say what is open (independent security review) and what is not enabled (external scanners). Label examples as examples.

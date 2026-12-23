@@ -3,19 +3,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const ALL_ROUTES = [
-  '/',
-  '/features',
-  '/architecture',
-  '/use-cases',
-  '/integrations',
-  '/docs',
-  '/playground',
-  '/downloads',
-  '/roadmap',
-  '/security',
-  '/changelog',
-] as const;
+const ALL_ROUTES = ['/', '/docs', '/downloads', '/security', '/changelog'] as const;
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -33,7 +21,7 @@ function savePath(file: string): string | undefined {
 
 test.describe('All routes render cleanly across viewports and themes', () => {
   for (const vp of VIEWPORTS) {
-    test(`renders all 11 routes without console errors or horizontal overflow on ${vp.name}`, async ({
+    test(`renders all 5 routes without console errors or horizontal overflow on ${vp.name}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -63,14 +51,15 @@ test.describe('All routes render cleanly across viewports and themes', () => {
   }
 
   test('redirect aliases and 404 route behave properly', async ({ page }) => {
-    await page.goto('/simulator', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/playground$/);
-
-    await page.goto('/setup', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/downloads$/);
-
-    await page.goto('/verification', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/roadmap$/);
+    for (const [from, to] of [
+      ['/features', /\/$/],
+      ['/playground', /\/docs$/],
+      ['/setup', /\/downloads$/],
+      ['/roadmap', /\/changelog$/],
+    ] as const) {
+      await page.goto(from, { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveURL(to);
+    }
 
     await page.goto('/does-not-exist-route', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('h1')).toContainText('Page not found');
@@ -78,10 +67,10 @@ test.describe('All routes render cleanly across viewports and themes', () => {
   });
 
   test('direct nested route refresh preserves page content', async ({ page }) => {
-    await page.goto('/architecture', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('h1')).toContainText('Security-First Architecture Explorer');
+    await page.goto('/docs', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toContainText('Documentation');
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('h1')).toContainText('Security-First Architecture Explorer');
+    await expect(page.locator('h1')).toContainText('Documentation');
   });
 });
 
@@ -111,10 +100,10 @@ test.describe('Theme persistence, screenshots, and reduced motion', () => {
     // Capture key routes in desktop dark + mobile
     await page.getByRole('button', { name: /Switch to dark theme/i }).click();
     for (const [slug, route] of [
-      ['architecture', '/architecture'],
-      ['playground', '/playground'],
-      ['downloads', '/downloads'],
       ['docs', '/docs'],
+      ['downloads', '/downloads'],
+      ['security', '/security'],
+      ['changelog', '/changelog'],
     ] as const) {
       await page.goto(route, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('h1')).toBeVisible();
@@ -138,137 +127,31 @@ test.describe('Theme persistence, screenshots, and reduced motion', () => {
   });
 });
 
-test.describe('Interactive features and playground security isolation', () => {
-  test('hero CLI tabs and refusal example work without presenting refuse as a command', async ({
-    page,
-  }) => {
+test.describe('Content and interactions', () => {
+  test('hero shows the install command and real plan output', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: 'plan', exact: true }).click();
+    await expect(page.getByText('go install github.com/umairmd385/infraguard').first()).toBeVisible();
     await expect(page.getByText('PLAN ONLY: nothing was contacted')).toBeVisible();
-
-    await page.getByRole('tab', { name: 'audit', exact: true }).click();
-    await expect(page.getByText(/NETGUARD \+ SANDBOX/)).toBeVisible();
-
-    await page.getByRole('button', { name: 'Refusal example' }).click();
-    await expect(page.getByText('B7 REFUSAL EXAMPLE')).toBeVisible();
-    await expect(page.getByText(/EXIT 6/)).toBeVisible();
   });
 
-  test('roadmap shows complete CLI status and playground supports cloud/k8s presets', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/roadmap', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText('100% CLI', { exact: true })).toBeVisible();
-    await expect(page.getByText(/M6 Run-to-Run State Diff/)).toBeVisible();
-
-    await page.goto('/playground', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /M7 AWS Read-Only/i }).click();
-    await expect(page.getByText('[dns, tls, aws-iam]')).toBeVisible();
-  });
-
-  test('attack path visualizer applies chokepoint and isolates downstream risks', async ({ page }) => {
+  test('attack chain example can be fixed', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /Apply Fix:/i }).click();
-    await expect(page.getByText(/downstream hops isolated immediately/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Narrow the IAM role' }).click();
+    await expect(page.getByText('it no longer reaches the account.')).toBeVisible();
   });
 
-  test('landing topology toggle, platform pillars, role tabs, and agent view work', async ({
-    page,
-  }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-
-    await page.getByRole('tab', { name: 'Without InfraGuard', exact: true }).click();
-    await expect(page.getByText('WARN=UNCONTAINED_PATH')).toBeVisible();
-    await page.getByRole('tab', { name: 'With InfraGuard', exact: true }).click();
-    await expect(page.getByText('DECISION=ALLOW_PINNED')).toBeVisible();
-
-    await page.getByRole('tab', { name: /CONTAINED EGRESS & SANDBOX/i }).click();
-    await expect(page.getByText('R1–R3 CONTAINMENT')).toBeVisible();
-
-    await page.getByRole('tab', { name: 'Cloud & K8s', exact: true }).click();
-    await expect(page.getByText('None (JSON)')).toBeVisible();
-
-    await page.getByRole('button', { name: /Agent \/ llms\.txt/i }).click();
-    await expect(page.getByRole('heading', { name: 'InfraGuard Agent Specification' })).toBeVisible();
-    await expect(page.locator('h1')).toHaveCount(1);
-
-    await page.getByRole('button', { name: 'Human View', exact: true }).click();
-    await expect(page.getByRole('heading', { name: /Find the path\./i })).toBeVisible();
-  });
-
-  test('product dropdown and mobile navigation work', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'Product', exact: true }).click();
-    await expect(
-      page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: /Integrations/i })
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
-
+  test('mobile navigation opens and docs sidebar jumps to a section', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('button', { name: /Toggle navigation menu/i }).click();
-    await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Architecture' })).toBeVisible();
-  });
-
-  test('infrastructure explorer and architecture explorer switch categories', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: /Kubernetes Clusters/i }).click();
-    await expect(page.getByText(/Privileged containers, hostPath mounts/i)).toBeVisible();
-
-    await page.goto('/architecture', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: /Guarded Native Network Layer/i }).click();
-    await expect(page.getByText(/DNS rebinding protection/i)).toBeVisible();
-  });
-
-  test('playground validates inputs locally and sends zero external network requests', async ({
-    page,
-  }) => {
-    const outboundTargets: string[] = [];
-    page.on('request', (req) => {
-      const url = req.url();
-      if (!url.startsWith('http://127.0.0.1:4173') && !url.startsWith('https://fonts.')) {
-        outboundTargets.push(url);
-      }
-    });
-
-    await page.goto('/playground', { waitUntil: 'domcontentloaded' });
-    await page.getByLabel('scope.domains (comma-separated canonical hostnames)').fill(
-      'ssrf-check.internal.invalid'
-    );
-    await page.getByRole('button', { name: /Test: IMDS SSRF/i }).click();
-    await expect(page.getByText(/address is a blocked cloud endpoint/i).first()).toBeVisible();
-
-    await page.getByLabel('assessment.activity').selectOption('active');
-    await expect(page.getByLabel('authorization.grants_file')).toBeVisible();
-    await page.getByLabel('authorization.grants_file').fill('');
-    await expect(page.getByText(/requires safe grants_file/i).first()).toBeVisible();
-
-    await page.getByRole('button', { name: /Public Baseline/i }).click();
-    const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Export YAML/i }).click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('example-audit.yaml');
-
-    expect(outboundTargets).toEqual([]);
-  });
-
-  test('downloads portal shows provenance and docs sidebar navigates sections', async ({
-    page,
-  }) => {
-    await page.goto('/downloads', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: /M1-A Legacy Snapshot/i }).click();
-    await expect(page.getByText('Explicitly unsigned archive snapshot')).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'Historical reference only' })).toBeVisible();
-
-    await page.goto('/docs', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('link', { name: /Trusted Directories \(ADR-0012\)/i }).click();
-    await expect(page).toHaveURL(/#trusted-dirs$/);
+    await page.getByRole('button', { name: /Toggle navigation menu/i }).click();
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Docs' }).click();
+    await page.getByRole('link', { name: 'Exit codes' }).click();
+    await expect(page).toHaveURL(/#exit-codes$/);
   });
 });
 
 test.describe('Accessibility audit (WCAG 2.1 AA)', () => {
-  for (const route of ['/', '/architecture', '/playground', '/downloads', '/docs', '/security']) {
+  for (const route of ['/', '/docs', '/downloads', '/security', '/changelog']) {
     test(`axe accessibility scan passes with zero critical/serious issues on ${route}`, async ({
       page,
     }) => {

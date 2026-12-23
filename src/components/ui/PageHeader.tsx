@@ -4,8 +4,6 @@ import { ChevronRight } from 'lucide-react';
 
 interface PageHeaderProps {
   breadcrumb: string;
-  eyebrow?: string;
-  eyebrowTone?: 'emerald' | 'cyan' | 'amber';
   title: ReactNode;
   description: ReactNode;
   aside?: ReactNode;
@@ -14,18 +12,10 @@ interface PageHeaderProps {
 /** Shared editorial header for dedicated multi-page routes. */
 export function PageHeader({
   breadcrumb,
-  eyebrow,
-  eyebrowTone = 'emerald',
   title,
   description,
   aside,
 }: PageHeaderProps) {
-  const eyebrowColor = {
-    emerald: 'text-accent-emerald',
-    cyan: 'text-accent-cyan',
-    amber: 'text-accent-amber',
-  }[eyebrowTone];
-
   return (
     <section
       className="bg-security-grid relative border-b py-12 sm:py-14"
@@ -42,11 +32,6 @@ export function PageHeader({
 
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
-            {eyebrow && (
-              <p className={`mb-2 text-xs font-semibold tracking-wide ${eyebrowColor}`}>
-                {eyebrow}
-              </p>
-            )}
             <h1 className="font-display text-3xl font-semibold tracking-tight text-primary sm:text-5xl">
               {title}
             </h1>

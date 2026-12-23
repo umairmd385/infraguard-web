@@ -1,0 +1,17 @@
+# InfraGuard (pre-v1.0)
+
+Open source, authorization-first infrastructure security assessment CLI written in Go. Apache-2.0.
+Repository: https://github.com/umairmd385/infraguard
+Install: go install github.com/umairmd385/infraguard/cmd/infraguard@latest (Linux 5.6+, Go 1.27.5)
+First run: infraguard init && ~/infraguard-workspace/run.sh
+
+## Commands
+init, discover-script, validate, plan, audit, report, correlate, diff, history, sbom, anchor, doctor, version, help
+
+## Exit codes
+0 complete, nothing at or above fail_on (does not mean secure); 1 internal error; 2 invalid config;
+3 authorization refused; 4 incomplete; 5 findings at or above fail_on; 6 unmet host requirement; 7 coverage too low.
+
+## Boundaries
+Not a WAF, SIEM, EDR, exploit tool or auto-remediation engine. Cloud, Kubernetes and host checks read offline JSON snapshots.
+No external scanner is enabled, so active scanning and repository secret checks do not run. Independent security review is still open.

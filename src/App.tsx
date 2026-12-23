@@ -1,35 +1,15 @@
 import { Component, Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { LandingPage } from './pages/LandingPage';
 import { ThemeProvider } from './context/ThemeContext';
-import { PortalModeProvider } from './context/PortalModeContext';
 
-const FeaturesPage = lazy(() =>
-  import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage })),
-);
-const ArchitecturePage = lazy(() =>
-  import('./pages/ArchitecturePage').then((m) => ({ default: m.ArchitecturePage })),
-);
-const UseCasesPage = lazy(() =>
-  import('./pages/UseCasesPage').then((m) => ({ default: m.UseCasesPage })),
-);
-const IntegrationsPage = lazy(() =>
-  import('./pages/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })),
-);
 const DocsPage = lazy(() =>
   import('./pages/DocsPage').then((m) => ({ default: m.DocsPage })),
 );
-const PlaygroundPage = lazy(() =>
-  import('./pages/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })),
-);
 const DownloadsPage = lazy(() =>
   import('./pages/DownloadsPage').then((m) => ({ default: m.DownloadsPage })),
-);
-const RoadmapPage = lazy(() =>
-  import('./pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })),
 );
 const SecurityPage = lazy(() =>
   import('./pages/SecurityPage').then((m) => ({ default: m.SecurityPage })),
@@ -85,9 +65,7 @@ function ScrollManager() {
 
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
       <ThemeProvider>
-        <PortalModeProvider>
           <BrowserRouter>
             <ScrollManager />
             <div
@@ -123,19 +101,19 @@ export function App() {
                   >
                     <Routes>
                       <Route path="/" element={<LandingPage />} />
-                      <Route path="/features" element={<FeaturesPage />} />
-                      <Route path="/architecture" element={<ArchitecturePage />} />
-                      <Route path="/use-cases" element={<UseCasesPage />} />
-                      <Route path="/integrations" element={<IntegrationsPage />} />
                       <Route path="/docs" element={<DocsPage />} />
-                      <Route path="/playground" element={<PlaygroundPage />} />
                       <Route path="/downloads" element={<DownloadsPage />} />
-                      <Route path="/roadmap" element={<RoadmapPage />} />
                       <Route path="/security" element={<SecurityPage />} />
                       <Route path="/changelog" element={<ChangelogPage />} />
-                      <Route path="/simulator" element={<Navigate to="/playground" replace />} />
+                      <Route path="/features" element={<Navigate to="/" replace />} />
+                      <Route path="/use-cases" element={<Navigate to="/" replace />} />
+                      <Route path="/architecture" element={<Navigate to="/security" replace />} />
+                      <Route path="/integrations" element={<Navigate to="/docs" replace />} />
+                      <Route path="/playground" element={<Navigate to="/docs" replace />} />
+                      <Route path="/simulator" element={<Navigate to="/docs" replace />} />
                       <Route path="/setup" element={<Navigate to="/downloads" replace />} />
-                      <Route path="/verification" element={<Navigate to="/roadmap" replace />} />
+                      <Route path="/roadmap" element={<Navigate to="/changelog" replace />} />
+                      <Route path="/verification" element={<Navigate to="/changelog" replace />} />
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                   </Suspense>
@@ -144,9 +122,7 @@ export function App() {
               <Footer />
             </div>
           </BrowserRouter>
-        </PortalModeProvider>
       </ThemeProvider>
-    </MotionConfig>
   );
 }
 

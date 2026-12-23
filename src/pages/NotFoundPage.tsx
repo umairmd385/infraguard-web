@@ -28,11 +28,8 @@ export function NotFoundPage() {
           <span>Home</span>
         </Link>
         {[
-          { label: 'Architecture', to: '/architecture' },
           { label: 'Documentation', to: '/docs' },
-          { label: 'Playground', to: '/playground' },
-          { label: 'Roadmap', to: '/roadmap' },
-          { label: 'Downloads', to: '/downloads' },
+          { label: 'Install', to: '/downloads' },
         ].map((item) => (
           <Link
             key={item.to}

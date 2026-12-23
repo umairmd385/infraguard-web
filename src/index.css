@@ -63,6 +63,15 @@ html.light {
   --color-key-face: var(--color-light-key-face);
   --color-key-edge: var(--color-light-key-edge);
   --color-grid-line: var(--color-light-grid-line);
+  --color-terminal-surface: var(--color-light-paper-3);
+  --color-terminal-ink: var(--color-light-ink);
+  --color-terminal-muted: var(--color-light-ink-2);
+  --color-terminal-accent: var(--color-light-ink);
+  --color-terminal-cloud: var(--color-light-ink);
+  --color-terminal-warn: oklch(45% 0.11 60);
+  --color-terminal-danger: var(--color-light-danger);
+  --color-terminal-violet: var(--color-light-ink);
+  --color-code-lineno: var(--color-light-muted);
   --shadow-card: var(--shadow-light-card);
   --shadow-key: var(--shadow-light-key);
   --shadow-key-accent: var(--shadow-light-key-accent);
@@ -261,6 +270,22 @@ html.light {
   );
   mask-image: linear-gradient(105deg, transparent 8%, var(--color-ink) 38%, var(--color-ink) 88%, transparent 100%);
   opacity: 0.5;
+}
+
+/* Blueprint sheet, site-wide: square corners, drafted uppercase heads. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+h1,
+h2 {
+  text-transform: uppercase;
+}
+
+.scroll-spine {
+  display: none !important;
 }
 
 .scroll-spine {

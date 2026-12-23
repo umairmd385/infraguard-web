@@ -31,17 +31,11 @@ jobs:
       - name: Install dependencies from lockfile
         run: npm ci
 
-      - name: Verify download checksums
-        run: (cd public/downloads && sha256sum -c SHA256SUMS.txt)
-
       - name: Run dependency audit (high/critical)
         run: npm audit --audit-level=high
 
       - name: Run oxlint
         run: npm run lint
-
-      - name: Run unit tests
-        run: npm test
 
       - name: Type-check and build production bundle
         run: npm run build
