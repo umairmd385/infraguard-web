@@ -6,7 +6,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import './landing.css';
 
 const REPO = RELEASE_META.repoUrl;
-const INSTALL = `go install ${RELEASE_META.modulePath}/cmd/infraguard@latest`;
+const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/install.sh | bash';
 
 /* Excerpt of real `infraguard plan` output for configs/example.yaml (revision 867e99e). */
 const PLAN_OUTPUT = `$ infraguard plan --config example.yaml
@@ -46,7 +46,7 @@ const CHAIN = [
 ] as const;
 
 const STEPS = [
-  ['Install', 'Build the current main branch with Go.', INSTALL],
+  ['Install', 'Downloads the newest release and verifies its checksum. No Go needed.', INSTALL],
   ['Set up', 'Creates a private workspace offline. With no target, it checks this machine.', 'infraguard init'],
   ['Run', 'Collects a snapshot, audits it and prints where the reports are.', '~/infraguard-workspace/run.sh'],
 ] as const;
@@ -108,7 +108,7 @@ export function LandingPage() {
               authorized.
             </p>
             <Command text={INSTALL} label="install" />
-            <p className="note">Needs Linux 5.6+ and Go {RELEASE_META.goVersion}. Apache-2.0, pre-v1.0.</p>
+            <p className="note">Needs Linux 5.6+. Apache-2.0, pre-v1.0.</p>
             <div className="actions">
               <a className="btn" href={REPO} target="_blank" rel="noopener noreferrer">
                 View on GitHub
@@ -268,7 +268,7 @@ export function LandingPage() {
           <dl>
             <div><dt>License</dt><dd>Apache-2.0</dd></div>
             <div><dt>Language</dt><dd>Go, shipped as one binary</dd></div>
-            <div><dt>Status</dt><dd>Pre-v1.0. No tagged release yet.</dd></div>
+            <div><dt>Status</dt><dd>Pre-v1.0.</dd></div>
             <div><dt>Still open</dt><dd>Independent security review, power-loss tests and formal qualification.</dd></div>
             <div><dt>It is not</dt><dd>A WAF, SIEM, EDR, exploit tool or auto-fixer.</dd></div>
           </dl>

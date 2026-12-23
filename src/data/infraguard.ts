@@ -48,6 +48,14 @@ export const AUTHZ_MATRIX = [
 
 export const CHANGELOG_ENTRIES = [
   {
+    date: '23 December 2026',
+    title: 'First pre-release, v0.1.0',
+    items: [
+      'Prebuilt linux/amd64 and linux/arm64 binaries on GitHub Releases, with SHA-256 checksums and an SBOM. They are not signed yet.',
+      'A one-line installer that needs no Go.',
+    ],
+  },
+  {
     date: '22 December 2026',
     title: 'Guided setup, deeper Kubernetes checks and SARIF',
     items: [

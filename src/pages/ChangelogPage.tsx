@@ -5,12 +5,12 @@ import { usePageMeta } from '../hooks/usePageMeta';
 export function ChangelogPage() {
   usePageMeta({
     title: 'Changelog: InfraGuard',
-    description: 'What changed in InfraGuard. No release is tagged yet; these changes are on main.',
+    description: 'What changed in InfraGuard. Releases are pre-v1.0.',
   });
 
   return (
     <div>
-      <PageHeader breadcrumb="Changelog" title="Changelog" description="No release is tagged yet. These changes are on main." />
+      <PageHeader breadcrumb="Changelog" title="Changelog" description="InfraGuard is pre-v1.0. Changes are listed by date." />
       <div className="mx-auto max-w-4xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         {CHANGELOG_ENTRIES.map((entry) => (
           <article key={entry.date} className="border-t-2 border-rule pt-5">

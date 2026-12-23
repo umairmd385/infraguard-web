@@ -130,7 +130,7 @@ test.describe('Theme persistence, screenshots, and reduced motion', () => {
 test.describe('Content and interactions', () => {
   test('hero shows the install command and real plan output', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText('go install github.com/umairmd385/infraguard').first()).toBeVisible();
+    await expect(page.getByText('scripts/install.sh | bash').first()).toBeVisible();
     await expect(page.getByText('PLAN ONLY: nothing was contacted')).toBeVisible();
   });
 

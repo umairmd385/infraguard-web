@@ -5,13 +5,18 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 const METHODS = [
   {
+    title: 'One line',
+    body: 'Downloads the newest release, checks its SHA-256 and installs into ~/.local/bin. No Go needed.',
+    command: 'curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/install.sh | bash',
+  },
+  {
     title: 'With Go',
-    body: 'Installs the current main branch. Add Go’s bin directory to your PATH if it is not there.',
+    body: `Builds the current main branch with Go ${RELEASE_META.goVersion}. Add Go’s bin directory to your PATH if it is not there.`,
     command: `go install ${RELEASE_META.modulePath}/cmd/infraguard@latest`,
   },
   {
     title: 'From a clone',
-    body: 'Installs into ~/.local/bin, runs doctor and writes a private example config.',
+    body: 'Needs Go. Builds into ~/.local/bin, runs doctor and writes a private example config.',
     command: `git clone ${RELEASE_META.repoUrl}.git\ncd infraguard\nbash scripts/install.sh`,
   },
   {
@@ -37,16 +42,15 @@ export function DownloadsPage() {
       <PageHeader
         breadcrumb="Install"
         title="Install InfraGuard"
-        description="No release is tagged yet, so you build from source. There are no prebuilt binaries to download."
+        description="Releases are pre-v1.0 and not yet signed. You can also build from source."
       />
       <div className="mx-auto max-w-4xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         <section>
           <h2 className="font-display text-2xl font-bold text-primary">Requirements</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-secondary">
             <li>Linux 5.6 or later, amd64 or arm64. On Windows, use WSL2.</li>
-            <li>Go {RELEASE_META.goVersion}.</li>
             <li>An ext2, ext3 or ext4 filesystem for reports.</li>
-            <li>No platform is formally qualified yet, and arm64 has not been runtime tested.</li>
+            <li>No platform is formally qualified yet. arm64 is tested in CI but has had no real-world use.</li>
           </ul>
         </section>
         {METHODS.map((m) => (
