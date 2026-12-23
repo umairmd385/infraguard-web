@@ -128,6 +128,20 @@ test.describe('Theme persistence, screenshots, and reduced motion', () => {
 });
 
 test.describe('Content and interactions', () => {
+  test('the demo video is offered and its files are served', async ({ page, request }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const video = page.locator('video');
+    await expect(video).toHaveAttribute('controls', '');
+    await expect(video).toHaveAttribute('preload', 'none');
+    for (const [url, type] of [
+      ['/media/infraguard-demo.mp4', 'video/mp4'],
+      ['/media/infraguard-demo-poster.jpg', 'image/jpeg'],
+    ]) {
+      const res = await request.get(url);
+      expect(res.headers()['content-type']).toContain(type);
+    }
+  });
+
   test('loads nothing from other origins and names each route canonically', async ({ page }) => {
     const foreign: string[] = [];
     page.on('request', (req) => {

@@ -136,3 +136,11 @@
 .sheet .links a:hover { text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) { .sheet .dim { animation: none; } }
+
+.sheet .demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--color-rule);
+}

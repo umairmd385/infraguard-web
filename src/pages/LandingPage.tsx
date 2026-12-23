@@ -133,6 +133,28 @@ export function LandingPage() {
         </div>
       </section>
 
+      <section className="pad band" id="demo">
+        <div className="wrap">
+          <h2>Watch it run</h2>
+          <p className="lead">
+            Refused without approval, two exposed files found, then proven fixed. A test app with fictional data.
+          </p>
+          <video
+            className="demo"
+            controls
+            preload="none"
+            playsInline
+            width={1920}
+            height={1080}
+            poster="/media/infraguard-demo-poster.jpg"
+            aria-label="70-second InfraGuard demo, captioned, no sound"
+          >
+            <source src="/media/infraguard-demo.mp4" type="video/mp4" />
+            <a href="/media/infraguard-demo.mp4">Download the demo video</a>
+          </video>
+        </div>
+      </section>
+
       <section className="pad">
         <div className="wrap">
           <h2>One tool from the edge to the host</h2>
