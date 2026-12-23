@@ -51,6 +51,14 @@ export const AUTHZ_MATRIX = [
 export const CHANGELOG_ENTRIES = [
   {
     date: '23 December 2026',
+    title: 'Attack chains claim only what was checked, v0.1.2',
+    items: [
+      'The AI-port chain appears only for an open AI-port finding.',
+      'Other findings that occur together are marked "Possible", with a note that InfraGuard has not checked they are connected.',
+    ],
+  },
+  {
+    date: '23 December 2026',
     title: 'Web exposure scan and per-project workspaces, v0.1.1',
     items: [
       'Experimental web check with Nuclei v3.11.1 on linux/amd64: install.sh --with-nuclei, then init --scan-domain. No independent security review yet.',
