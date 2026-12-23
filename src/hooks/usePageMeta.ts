@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 // The production address; index.html, sitemap.xml and robots.txt repeat it.
-const SITE = 'https://infraguard-web-lime.vercel.app';
+const SITE = 'https://infraguard.corecloudops.com';
 
 interface PageMeta {
   title: string;

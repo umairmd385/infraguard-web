@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://infraguard-web-lime.vercel.app/sitemap.xml
+Sitemap: https://infraguard.corecloudops.com/sitemap.xml
