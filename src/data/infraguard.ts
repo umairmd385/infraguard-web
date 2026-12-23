@@ -20,6 +20,7 @@ export const COMMANDS = [
   ['anchor', 'Export or verify a receipt to keep off the machine.'],
   ['sbom', 'Print a CycloneDX 1.5 SBOM and check licenses.'],
   ['doctor', 'Check the host and the digests of any declared scanner binaries.'],
+  ['uninstall', 'Remove the binary. Workspaces and reports are kept.'],
   ['version', 'Print the build and report schema version.'],
   ['help', 'Show flags for any command.'],
 ] as const;
@@ -42,11 +43,22 @@ export const AUTHZ_MATRIX = [
   ['AWS account snapshot', 'A grant with your approval document', 'Works'],
   ['Kubernetes cluster snapshot', 'A grant with your approval document', 'Works'],
   ['Passive discovery (Shodan, Censys)', 'Declared providers and an API key', 'Works'],
-  ['Active port and web scanning', 'A grant, and DNS proof for public ranges', 'Not enabled'],
+  ['Web exposure scan (Nuclei)', 'A grant, and DNS proof for public addresses', 'Experimental'],
+  ['Port and service scanning', 'A grant, and DNS proof for public addresses', 'Not enabled'],
   ['Repository secrets', 'Repository policy', 'Not enabled'],
 ] as const;
 
 export const CHANGELOG_ENTRIES = [
+  {
+    date: '23 December 2026',
+    title: 'Web exposure scan and per-project workspaces, v0.1.1',
+    items: [
+      'Experimental web check with Nuclei v3.11.1 on linux/amd64: install.sh --with-nuclei, then init --scan-domain. No independent security review yet.',
+      'init now creates the workspace in the current folder, so each project has its own.',
+      'infraguard uninstall and an uninstall script. Reports are kept unless you ask to delete them.',
+      'A mistyped command suggests the right one, and run.sh points to the HTML report.',
+    ],
+  },
   {
     date: '23 December 2026',
     title: 'First pre-release, v0.1.0',

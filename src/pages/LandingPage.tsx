@@ -27,7 +27,8 @@ const SURFACES = [
   ['AWS', 'IAM escalation, public S3, open ports, CloudTrail gaps', 'Exported JSON snapshot', 'Signed grant'],
   ['Kubernetes', 'Privileged pods, RBAC, network policy, IRSA roles, exposed services', 'Exported JSON snapshot', 'Signed grant'],
   ['Linux and Docker hosts', 'SSH, sysctl and daemon posture', 'Collected snapshot', 'Declared scope'],
-  ['Active exposure', 'Ports, services, web vulnerabilities', 'Not enabled in this build', 'Signed grant'],
+  ['Web exposure', 'Exposed .git and .env files, debug and API endpoints', 'Nuclei, sandboxed. Experimental, amd64 only', 'Signed grant'],
+  ['Ports and services', 'Open ports and what listens on them', 'Not enabled in this build', 'Signed grant'],
   ['Repositories', 'Committed keys and tokens', 'Not enabled in this build', 'Repository policy'],
 ] as const;
 
@@ -35,7 +36,7 @@ const REFUSALS = [
   ['No grant, no run', 'Private, active and cloud checks need a signed, time-limited grant.', 'authorization: a grant is required for this network'],
   ['Typos stop it', 'Unknown YAML keys are errors, never silently ignored.', 'assessment: line 9: unknown key "networks"'],
   ['Metadata stays closed', 'Cloud metadata addresses are blocked, even as a DNS resolver.', 'dns.resolver: line 12: address is a blocked cloud endpoint'],
-  ['Unknown binaries never run', 'External scanners execute only when their digest is pinned. The list ships empty.', 'internal/sandbox/manifest.json: "entries": []'],
+  ['Unknown binaries never run', 'External scanners execute only when their digest is pinned. Only one Nuclei release is.', 'SKIPPED binary_unavailable'],
 ] as const;
 
 const CHAIN = [
@@ -48,7 +49,7 @@ const CHAIN = [
 const STEPS = [
   ['Install', 'Downloads the newest release and verifies its checksum. No Go needed.', INSTALL],
   ['Set up', 'Writes a private workspace, including run.sh, offline. With no target, it checks this machine.', 'infraguard init'],
-  ['Run', 'The script init just created collects a snapshot, audits it and prints where the reports are.', '~/infraguard-workspace/run.sh'],
+  ['Run', 'The script init just created collects a snapshot, audits it and prints where the reports are.', './infraguard-workspace/run.sh'],
 ] as const;
 
 const RESULTS = [

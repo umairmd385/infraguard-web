@@ -14,4 +14,4 @@ Home, Docs, Install (`/downloads`), Security, Changelog, and a 404. Old routes r
 Primary action: install (`curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/install.sh | bash`). Secondary: GitHub.
 
 ## Principles
-No invented metrics, testimonials or logos. Say what is open (independent security review) and what is not enabled (external scanners). Label examples as examples.
+No invented metrics, testimonials or logos. Say what is open (independent security review) and what is experimental (the Nuclei web scan) or not enabled. Label examples as examples.

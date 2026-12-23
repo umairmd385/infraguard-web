@@ -6,13 +6,15 @@ import { usePageMeta } from '../hooks/usePageMeta';
 const SECTIONS = [
   ['start', 'First run'],
   ['targets', 'More targets'],
+  ['scan', 'Web scan'],
   ['commands', 'Commands'],
   ['config', 'Configuration'],
   ['exit-codes', 'Exit codes'],
+  ['uninstall', 'Uninstall'],
 ] as const;
 
 const FIRST_RUN =
-  'infraguard init                    # creates ~/infraguard-workspace/, including run.sh\n~/infraguard-workspace/run.sh      # runs the script just created';
+  'infraguard init                    # creates ./infraguard-workspace/, including run.sh\n./infraguard-workspace/run.sh      # runs the script just created';
 
 const TARGETS = `# Domains
 infraguard init --dir ~/ig-web --domain example.com --web-domain api.example.com
@@ -23,6 +25,21 @@ infraguard init --dir ~/ig-prod --cluster my-cluster --account 123456789012 \\
 
 # Or let a read-only script suggest the command
 infraguard discover-script | bash`;
+
+const SCAN = `# 1. InfraGuard and the Nuclei it runs, checked by SHA-256 (uses sudo)
+curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/install.sh | bash -s -- --with-nuclei
+
+# 2. A workspace for one host; nothing is contacted
+infraguard init --scan-domain app.example.com --cidr ADDRESS/32 --provider-terms-acknowledged \\
+  --approval-document ./approval.pdf --approved-by "Name, role" --reference TICKET --valid-days 7
+
+# 3. For a public address, first add the DNS TXT record init printed
+./infraguard-workspace/run.sh`;
+
+const UNINSTALL = `curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/uninstall.sh | bash
+
+# Also delete workspaces in your home folder and the example config (cannot be undone)
+curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/uninstall.sh | bash -s -- --purge`;
 
 const EXAMPLE_YAML = `version: 1
 project:
@@ -80,7 +97,8 @@ export function DocsPage() {
             <h2 className={H2}>First run</h2>
             <p className="mt-2 text-sm text-secondary">
               <code>init</code> works offline and never overwrites a file. <code>run.sh</code> collects a fresh
-              snapshot, audits it and prints where the reports are.
+              snapshot, audits it and prints where the reports are. Each project folder gets its own workspace; where
+              another user could change that folder, <code>init</code> keeps it under <code>~/infraguard-workspaces</code> and says so.
             </p>
             <Block title="Check this machine" text={FIRST_RUN} />
           </section>
@@ -92,6 +110,17 @@ export function DocsPage() {
               systems you own or are authorized to assess. InfraGuard records your approval; it never creates one.
             </p>
             <Block title="Domains, cluster and account" text={TARGETS} />
+          </section>
+
+          <section id="scan" className="scroll-mt-24">
+            <h2 className={H2}>Web scan, experimental</h2>
+            <p className="mt-2 text-sm text-secondary">
+              Looks for exposed files such as <code>.git</code> and <code>.env</code>, debug endpoints and published API
+              files, using Nuclei with 13 read-only templates. Linux amd64 and HTTPS only, with no independent security
+              review. Only scan systems you are authorized to test. <code>--provider-terms-acknowledged</code> is your
+              statement that your hosting provider allows this testing; leave it out on a private network.
+            </p>
+            <Block title="Install, set up, scan" text={SCAN} />
           </section>
 
           <section id="commands" className="scroll-mt-24">
@@ -127,6 +156,15 @@ export function DocsPage() {
                 </div>
               ))}
             </dl>
+          </section>
+
+          <section id="uninstall" className="scroll-mt-24">
+            <h2 className={H2}>Uninstall</h2>
+            <p className="mt-2 text-sm text-secondary">
+              Removes the binary and keeps your workspaces, which hold reports and audit logs.{' '}
+              <code>infraguard uninstall</code> removes the binary too.
+            </p>
+            <Block title="Uninstall" text={UNINSTALL} />
           </section>
         </div>
       </div>

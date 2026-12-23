@@ -3,10 +3,12 @@
 Open source, authorization-first infrastructure security assessment CLI written in Go. Apache-2.0.
 Repository: https://github.com/umairmd385/infraguard
 Install: curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/install.sh | bash (Linux 5.6+)
-First run: infraguard init && ~/infraguard-workspace/run.sh (init creates run.sh)
+First run: infraguard init && ./infraguard-workspace/run.sh (init creates run.sh)
+Uninstall: curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/uninstall.sh | bash
+Experimental web scan (amd64): install with --with-nuclei, then infraguard init --scan-domain NAME --cidr ADDRESS/32 plus approval flags
 
 ## Commands
-init, discover-script, validate, plan, audit, report, correlate, diff, history, sbom, anchor, doctor, version, help
+init, discover-script, validate, plan, audit, report, correlate, diff, history, sbom, anchor, doctor, uninstall, version, help
 
 ## Exit codes
 0 complete, nothing at or above fail_on (does not mean secure); 1 internal error; 2 invalid config;
@@ -14,4 +16,4 @@ init, discover-script, validate, plan, audit, report, correlate, diff, history, 
 
 ## Boundaries
 Not a WAF, SIEM, EDR, exploit tool or auto-remediation engine. Cloud, Kubernetes and host checks read offline JSON snapshots.
-No external scanner is enabled, so active scanning and repository secret checks do not run. Independent security review is still open.
+The only external scanner is Nuclei (experimental). Port scanning, ZAP and repository secret checks do not run. Independent security review is still open.

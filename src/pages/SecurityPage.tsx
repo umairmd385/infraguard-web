@@ -12,7 +12,7 @@ const PRINCIPLES = [
 const LIMITS = [
   'Authorization is declared, not proven. A false declaration or a forged approval document passes.',
   'Rate limits apply to each run. Two runs against the same host add up.',
-  'No external scanner is enabled, so active scanning and repository secret checks do not run.',
+  'The only external scanner is Nuclei, for an experimental web check on amd64. Port scanning, ZAP and repository secret checks do not run.',
   'AWS, Kubernetes and host checks read exported snapshots. A missing or stale snapshot is not a pass.',
   'The newest features have not been tried against a real cluster or AWS account.',
   'Independent security review, power-loss tests and formal platform qualification are still open.',
