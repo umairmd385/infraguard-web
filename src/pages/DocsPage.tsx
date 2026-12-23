@@ -11,7 +11,8 @@ const SECTIONS = [
   ['exit-codes', 'Exit codes'],
 ] as const;
 
-const FIRST_RUN = 'infraguard init\n~/infraguard-workspace/run.sh';
+const FIRST_RUN =
+  'infraguard init                    # creates ~/infraguard-workspace/, including run.sh\n~/infraguard-workspace/run.sh      # runs the script just created';
 
 const TARGETS = `# Domains
 infraguard init --dir ~/ig-web --domain example.com --web-domain api.example.com

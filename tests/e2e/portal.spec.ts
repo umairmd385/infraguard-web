@@ -128,6 +128,17 @@ test.describe('Theme persistence, screenshots, and reduced motion', () => {
 });
 
 test.describe('Content and interactions', () => {
+  test('loads nothing from other origins and names each route canonically', async ({ page }) => {
+    const foreign: string[] = [];
+    page.on('request', (req) => {
+      const url = new URL(req.url());
+      if (url.protocol !== 'data:' && url.hostname !== '127.0.0.1') foreign.push(req.url());
+    });
+    await page.goto('/docs', { waitUntil: 'networkidle' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/docs$/);
+    expect(foreign).toEqual([]);
+  });
+
   test('hero shows the install command and real plan output', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('scripts/install.sh | bash').first()).toBeVisible();

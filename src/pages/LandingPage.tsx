@@ -47,8 +47,8 @@ const CHAIN = [
 
 const STEPS = [
   ['Install', 'Downloads the newest release and verifies its checksum. No Go needed.', INSTALL],
-  ['Set up', 'Creates a private workspace offline. With no target, it checks this machine.', 'infraguard init'],
-  ['Run', 'Collects a snapshot, audits it and prints where the reports are.', '~/infraguard-workspace/run.sh'],
+  ['Set up', 'Writes a private workspace, including run.sh, offline. With no target, it checks this machine.', 'infraguard init'],
+  ['Run', 'The script init just created collects a snapshot, audits it and prints where the reports are.', '~/infraguard-workspace/run.sh'],
 ] as const;
 
 const RESULTS = [

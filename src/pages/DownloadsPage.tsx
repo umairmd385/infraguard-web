@@ -27,7 +27,8 @@ const METHODS = [
   {
     title: 'Check this machine',
     body: 'Creates a workspace and runs a first audit of the host. Needs python3.',
-    command: 'infraguard init\n~/infraguard-workspace/run.sh',
+    command:
+      'infraguard init                    # creates ~/infraguard-workspace/, including run.sh\n~/infraguard-workspace/run.sh      # runs the script just created',
   },
 ];
 

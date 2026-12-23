@@ -14,6 +14,10 @@ The website for [InfraGuard](https://github.com/umairmd385/infraguard), an autho
 
 Old routes (`/features`, `/playground`, `/roadmap` and others) redirect. Facts shared between pages are in [`src/data/infraguard.ts`](src/data/infraguard.ts); check them against the InfraGuard repository before editing.
 
+## Monitoring
+
+Vercel Web Analytics and Speed Insights are wired in [`src/monitoring.tsx`](src/monitoring.tsx). They load only on Vercel builds and must also be enabled in the project's Analytics and Speed Insights tabs. Fonts are self-hosted, so the site makes no third-party requests.
+
 ## Development
 
 ```bash

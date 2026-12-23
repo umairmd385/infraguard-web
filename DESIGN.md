@@ -111,7 +111,7 @@ One blue and one white, swapped between themes. Token source: `src/tokens.css`.
 
 ## Typography
 
-**Display:** Chakra Petch 600, a drafted face for headings. **Body and labels:** IBM Plex Sans 400 to 600. **Code:** IBM Plex Mono 500. Fonts load from Google Fonts in `index.html`.
+**Display:** Chakra Petch 600, a drafted face for headings. **Body and labels:** IBM Plex Sans 400 to 600. **Code:** IBM Plex Mono 500. Fonts are self-hosted through `@fontsource` (latin only), imported in `src/main.tsx`.
 
 ### Hierarchy
 - **Display and headline:** landing `h1` and `h2`, uppercase. Other routes size headings with Tailwind (`text-3xl` to `text-5xl`) and inherit the uppercase rule.

@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
 
+// The production address; index.html, sitemap.xml and robots.txt repeat it.
+const SITE = 'https://infraguard-web-lime.vercel.app';
+
 interface PageMeta {
   title: string;
   description?: string;
@@ -22,6 +25,10 @@ export function usePageMeta({ title, description }: PageMeta) {
     document.title = title;
     setMeta('og:title', title, 'property');
     setMeta('twitter:title', title);
+    // Each route is its own page to a search engine, not a copy of the home page.
+    const url = SITE + window.location.pathname;
+    document.head.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    setMeta('og:url', url, 'property');
 
     let previousDescription: string | null = null;
     if (description) {

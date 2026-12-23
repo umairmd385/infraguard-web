@@ -3,20 +3,14 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { LandingPage } from './pages/LandingPage';
+import { Monitoring } from './monitoring';
+import { ROUTE_CHUNKS } from './routes';
 import { ThemeProvider } from './context/ThemeContext';
 
-const DocsPage = lazy(() =>
-  import('./pages/DocsPage').then((m) => ({ default: m.DocsPage })),
-);
-const DownloadsPage = lazy(() =>
-  import('./pages/DownloadsPage').then((m) => ({ default: m.DownloadsPage })),
-);
-const SecurityPage = lazy(() =>
-  import('./pages/SecurityPage').then((m) => ({ default: m.SecurityPage })),
-);
-const ChangelogPage = lazy(() =>
-  import('./pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })),
-);
+const DocsPage = lazy(() => ROUTE_CHUNKS['/docs']().then((m) => ({ default: m.DocsPage })));
+const DownloadsPage = lazy(() => ROUTE_CHUNKS['/downloads']().then((m) => ({ default: m.DownloadsPage })));
+const SecurityPage = lazy(() => ROUTE_CHUNKS['/security']().then((m) => ({ default: m.SecurityPage })));
+const ChangelogPage = lazy(() => ROUTE_CHUNKS['/changelog']().then((m) => ({ default: m.ChangelogPage })));
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
@@ -121,6 +115,7 @@ export function App() {
               </main>
               <Footer />
             </div>
+            <Monitoring />
           </BrowserRouter>
       </ThemeProvider>
   );

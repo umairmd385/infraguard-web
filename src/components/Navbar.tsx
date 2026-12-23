@@ -4,6 +4,7 @@ import { ExternalLink, Menu, Moon, Sun, X } from 'lucide-react';
 import { RELEASE_META } from '../data/infraguard';
 import { BrandLogo } from './BrandLogo';
 import { useTheme } from '../context/useTheme';
+import { preload } from '../routes';
 
 const LINKS = [
   { label: 'Docs', to: '/docs' },
@@ -23,6 +24,8 @@ export function Navbar() {
     <Link
       key={item.to}
       to={item.to}
+      onPointerEnter={() => preload(item.to)}
+      onFocus={() => preload(item.to)}
       aria-current={pathname === item.to ? 'page' : undefined}
       className={`whitespace-nowrap px-3 py-2 ${size} ${
         pathname === item.to ? 'bg-accent/12 font-semibold text-primary' : 'font-medium text-secondary hover:text-primary'

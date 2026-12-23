@@ -1,32 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  TODO before launch: replace https://REPLACE_WITH_PRODUCTION_DOMAIN with the
-  real production domain. Left as an obvious placeholder rather than a
-  guessed real one.
--->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://REPLACE_WITH_PRODUCTION_DOMAIN/</loc>
+    <loc>https://infraguard-web-lime.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://REPLACE_WITH_PRODUCTION_DOMAIN/docs</loc>
+    <loc>https://infraguard-web-lime.vercel.app/docs</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://REPLACE_WITH_PRODUCTION_DOMAIN/downloads</loc>
+    <loc>https://infraguard-web-lime.vercel.app/downloads</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://REPLACE_WITH_PRODUCTION_DOMAIN/security</loc>
+    <loc>https://infraguard-web-lime.vercel.app/security</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://REPLACE_WITH_PRODUCTION_DOMAIN/changelog</loc>
+    <loc>https://infraguard-web-lime.vercel.app/changelog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

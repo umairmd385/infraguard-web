@@ -3,7 +3,7 @@
 Open source, authorization-first infrastructure security assessment CLI written in Go. Apache-2.0.
 Repository: https://github.com/umairmd385/infraguard
 Install: curl -fsSL https://raw.githubusercontent.com/umairmd385/infraguard/main/scripts/install.sh | bash (Linux 5.6+)
-First run: infraguard init && ~/infraguard-workspace/run.sh
+First run: infraguard init && ~/infraguard-workspace/run.sh (init creates run.sh)
 
 ## Commands
 init, discover-script, validate, plan, audit, report, correlate, diff, history, sbom, anchor, doctor, version, help
