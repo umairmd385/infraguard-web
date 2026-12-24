@@ -71,7 +71,7 @@ export function SecurityPage() {
             ))}
           </ul>
           <p className="mt-4 text-sm">
-            <a className="font-semibold text-primary underline" href={`${RELEASE_META.repoUrl}/blob/main/docs/LIMITATIONS.md`}>
+            <a className="font-semibold text-primary underline" href={`${RELEASE_META.repoUrl}/blob/main/docs/reference/LIMITATIONS.md`}>
               All limitations on GitHub
             </a>
           </p>

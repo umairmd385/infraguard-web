@@ -50,6 +50,16 @@ export const AUTHZ_MATRIX = [
 
 export const CHANGELOG_ENTRIES = [
   {
+    date: '24 December 2026',
+    title: 'Stricter results, tab completion and a user guide, v0.1.3',
+    items: [
+      'Every port open to the internet is recorded. Database ports such as 6379, 9200 and 27017 passed before.',
+      'Data that was not read is no longer reported as a pass, and a changed report is refused.',
+      'After upgrading, collect snapshots again and add the new AWS and Kubernetes read permissions.',
+      'Tab completion for bash, zsh and fish, and a task-by-task user guide.',
+    ],
+  },
+  {
     date: '23 December 2026',
     title: 'Attack chains claim only what was checked, v0.1.2',
     items: [
